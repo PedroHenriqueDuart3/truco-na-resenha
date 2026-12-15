@@ -120,6 +120,40 @@ docker build -t truco-na-resenha .
 docker run -p 3001:3001 truco-na-resenha
 ```
 
+## Colocando no ar
+
+O servidor guarda as mesas na memória e mantém uma conexão WebSocket aberta com cada jogador. Por isso
+ele precisa de **um processo que fique ligado**, numa única instância.
+
+### Render (recomendado)
+
+O repositório já traz o `render.yaml`:
+
+1. Entre em [dashboard.render.com](https://dashboard.render.com) com a conta do GitHub.
+2. Clique em **New > Blueprint** e escolha este repositório.
+3. Confirme. O jogo sobe com HTTPS em um endereço `*.onrender.com`.
+
+Cada push na `main` publica uma versão nova, desde que os testes do GitHub Actions passem.
+
+Limites do plano grátis:
+
+- O serviço dorme após 15 minutos sem tráfego. O primeiro acesso depois disso leva cerca de um minuto.
+- O disco é temporário: partidas e mesas abertas se perdem quando o serviço dorme, reinicia ou recebe um deploy.
+  Para mantê-las, defina `REDIS_URL` com um Redis externo.
+
+### Por que não a Vercel
+
+A Vercel aceita WebSocket, mas derruba a conexão quando a função atinge a duração máxima (5 minutos no
+plano grátis) e pode espalhar os jogadores por instâncias que não dividem memória. Jogadores da mesma mesa
+cairiam em servidores diferentes. Para usar a Vercel só com o front, publique o servidor em outro lugar e
+defina `VITE_SERVER_URL` no build e `CLIENT_ORIGIN` no servidor.
+
+### Quem consegue entrar na minha partida?
+
+- **Jogar online** é uma fila pública: qualquer pessoa no site pode ser sorteada para a sua mesa.
+- **Mesa privada** só aceita quem tem o link **e** a senha de 6 dígitos. É a opção para jogar com amigos.
+- Uma partida em andamento não aceita gente nova em nenhum dos dois modos.
+
 ## Como testar com 4 jogadores
 
 Uma partida online 2x2 precisa de **4 pessoas na fila**. Há algumas formas de juntar quatro.
@@ -185,6 +219,7 @@ npm run typecheck   # checagem de tipos dos 3 pacotes
 | Robôs | `packages/server/test/bots.test.ts` | Decisões, legalidade em todos os níveis, força relativa e partida completa via WebSocket |
 | 1x1 | `packages/server/test/mode1v1.test.ts` | Motor e multiplayer do mano a mano |
 | Mesas privadas | `packages/server/test/tables.test.ts` | Senha (força e distribuição), regras do lobby, convite, bloqueio, partida e volta ao lobby |
+| IP do cliente | `packages/server/test/clientIp.test.ts` | IP real atrás de proxy e limite de conexões que não pode ser burlado |
 | Worker | `packages/client/src/workers/worker.test.ts` | Análise de força da mão, síntese de áudio, posições na mesa |
 
 A suíte multiplayer joga partidas completas e verifica:
@@ -206,7 +241,7 @@ truco-na-resenha/
 │  └─ client/   screens/, components/ (mesa, cartas SVG, overlays), net/, store/,
 │               workers/ (Web Worker), audio/, styles/, public/ (PWA)
 ├─ docs/        REGRAS.md, ARQUITETURA.md
-├─ Dockerfile, docker-compose.yml, .env.example
+├─ Dockerfile, docker-compose.yml, render.yaml, .env.example
 └─ iniciar.bat, iniciar.sh
 ```
 
