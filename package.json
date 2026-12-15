@@ -1,0 +1,28 @@
+{
+  "name": "truco-na-resenha",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Truco Paulista online multiplayer, mobile-first, gratuito e sem apostas.",
+  "type": "module",
+  "workspaces": [
+    "packages/shared",
+    "packages/server",
+    "packages/client"
+  ],
+  "scripts": {
+    "setup": "npm install",
+    "dev": "concurrently -k -n servidor,cliente -c yellow,cyan \"npm run dev -w @truco/server\" \"npm run dev -w @truco/client\"",
+    "build": "npm run build -w @truco/client && npm run build -w @truco/server",
+    "start": "npm run start -w @truco/server",
+    "test": "npm run test -w @truco/server && npm run test -w @truco/client",
+    "typecheck": "npm run typecheck -w @truco/shared && npm run typecheck -w @truco/server && npm run typecheck -w @truco/client",
+    "bots": "npm run bots -w @truco/server --"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "typescript": "^7.0.2"
+  }
+}
