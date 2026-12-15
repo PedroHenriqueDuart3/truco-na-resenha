@@ -14,8 +14,11 @@ import {
   type MatchFound,
   type PlayerView,
   type QueueStatus,
+  type PrivateTableView,
   type ServerStats,
   type Signal,
+  type TableClosed,
+  type TablePeek,
 } from '@truco/shared';
 import { playSound, setSoundEnabled } from '../audio/sound';
 import { vibrate } from '../lib/haptics';
@@ -82,6 +85,14 @@ async function hello() {
   // Servidor não conhece nosso perfil (ex.: reinício sem snapshot): reenvia o salvo.
   const { profile } = store;
   if (!data.profile && profile.nickname) await emitAck(EV.setProfile, profile);
+
+  // Convite pelo link: busca as informações públicas da mesa (sem a senha).
+  const invite = useGame.getState().invite;
+  if (invite && !data.roomId && data.tableId !== invite.tableId) {
+    const peek = await emitAck<TablePeek>(EV.tablePeek, { tableId: invite.tableId });
+    useGame.getState().set({ invite: { ...invite, peek: peek.ok ? peek.data! : null, error: peek.ok ? null : peek.message } });
+  }
+  if (!data.tableId && useGame.getState().table) useGame.getState().set({ table: null, ...(useGame.getState().screen === 'lobby' ? { screen: 'home' as const } : {}) });
 
   const screen = useGame.getState().screen;
   if (data.roomId) {
@@ -185,7 +196,8 @@ function onState(view: PlayerView) {
     clockOffset: view.serverTime - Date.now(),
     queue: null,
   };
-  if (store.screen === 'home') patch.screen = 'game';
+  // Partida começou (ou reconexão): vai para a mesa a partir do início ou do lobby da mesa privada.
+  if (store.screen === 'home' || store.screen === 'lobby') patch.screen = 'game';
   store.set(patch);
   if (store.screen === 'queue') {
     // Deixa a animação de "Partida encontrada!" aparecer antes de ir para a mesa.
@@ -241,9 +253,25 @@ export function startConnection() {
   socket.on(EV.gameClosed, () => {
     const s = useGame.getState();
     if (s.screen === 'game') {
-      s.set({ screen: 'home', view: null });
-      s.toast('A mesa foi encerrada.', 'info');
+      s.set({ screen: s.table ? 'lobby' : 'home', view: null });
+      s.toast('A partida foi encerrada.', 'info');
     } else if (s.screen !== 'result') s.set({ view: null });
+  });
+  socket.on(EV.tableState, (t: PrivateTableView) => {
+    const s = useGame.getState();
+    const patch: Partial<ReturnType<typeof useGame.getState>> = { table: t };
+    if (s.invite?.tableId === t.id) patch.invite = null;
+    // Fora de partida, quem está numa mesa fica no lobby dela.
+    if (s.screen === 'home' || s.screen === 'queue') patch.screen = 'lobby';
+    s.set(patch);
+    if ((patch.screen ?? s.screen) === 'lobby' && location.pathname !== `/mesa/${t.id}`) history.replaceState(null, '', `/mesa/${t.id}`);
+  });
+  socket.on(EV.tableClosed, (c: TableClosed) => {
+    const s = useGame.getState();
+    if (s.table?.id !== c.tableId) return;
+    s.set({ table: null, ...(s.screen === 'lobby' ? { screen: 'home' as const } : {}) });
+    if (location.pathname.startsWith('/mesa/')) history.replaceState(null, '', '/');
+    s.toast(c.reason === 'kicked' ? 'O anfitrião removeu você da mesa.' : 'A mesa privada foi encerrada.', 'info', 4500);
   });
   socket.on(EV.replaced, () => {
     useGame.getState().toast('Sua sessão foi aberta em outra aba.', 'error', 6000);
