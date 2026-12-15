@@ -1,9 +1,39 @@
 import { useState } from 'react';
-import { AVATARS, GAME_MODES, NICKNAME_MAX, validateNickname, type Avatar } from '@truco/shared';
+import { AVATARS, BOT_LEVELS, GAME_MODES, getMode, NICKNAME_MAX, validateNickname, type Avatar, type BotLevelId } from '@truco/shared';
 import { playSound, unlockAudio } from '../audio/sound';
-import { ConnectionPill, Logo, SoundToggle } from '../components/common';
-import { saveProfileAndQueue } from '../net/actions';
+import { ConnectionPill, Logo, Modal, SoundToggle } from '../components/common';
+import { saveProfile, saveProfileAndQueue, startBots } from '../net/actions';
 import { useGame } from '../store/useGame';
+
+/** Escolha do nível dos robôs. */
+function BotPicker({ busy, onPick, onClose }: { busy: boolean; onPick: (level: BotLevelId) => void; onClose: () => void }) {
+  const mode = useGame((s) => s.mode);
+  return (
+    <Modal title="Jogar contra robôs" onClose={onClose}>
+      <p>
+        {getMode(mode)?.name} · {mode === 'paulista-1v1' ? 'você contra um robô' : 'você e um robô parceiro contra dois robôs'}. Na mesa, todo robô aparece com 🤖.
+      </p>
+      <div className="bots__list">
+        {BOT_LEVELS.map((l) => (
+          <button type="button" key={l.id} className={`bots__item tier-${l.tier}`} disabled={busy} onClick={() => onPick(l.id)}>
+            <span className="bots__emoji" aria-hidden="true">{l.emoji}</span>
+            <span className="bots__text">
+              <strong>{l.name}</strong>
+              <small>{l.description}</small>
+            </span>
+            <span className="bots__tier" aria-label={`Dificuldade ${l.tier} de 7`}>
+              {'●'.repeat(l.tier)}
+              <i>{'●'.repeat(7 - l.tier)}</i>
+            </span>
+          </button>
+        ))}
+      </div>
+      <button type="button" className="btn btn--ghost btn--small" onClick={onClose}>
+        Cancelar
+      </button>
+    </Modal>
+  );
+}
 
 export function HomeScreen() {
   const profile = useGame((s) => s.profile);
@@ -15,6 +45,7 @@ export function HomeScreen() {
   const [avatar, setAvatar] = useState<Avatar>(profile.avatar);
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [picker, setPicker] = useState(false);
 
   const validation = validateNickname(nickname);
   const queued = stats?.queued?.[mode] ?? 0;
@@ -26,6 +57,22 @@ export function HomeScreen() {
     playSound('click');
     setBusy(true);
     await saveProfileAndQueue(validation.value, avatar);
+    setBusy(false);
+  }
+
+  function openBots() {
+    setTouched(true);
+    void unlockAudio();
+    if (!validation.ok) return;
+    playSound('click');
+    setPicker(true);
+  }
+
+  async function pickBots(level: BotLevelId) {
+    if (!validation.ok || busy) return;
+    playSound('click');
+    setBusy(true);
+    if (await saveProfile(validation.value, avatar)) await startBots(level);
     setBusy(false);
   }
 
@@ -105,8 +152,13 @@ export function HomeScreen() {
         </fieldset>
 
         <button type="submit" className="btn btn--big btn--green home__play" disabled={conn !== 'online' || busy}>
-          {busy ? 'Entrando…' : 'JOGAR'}
+          {busy ? 'Entrando…' : 'JOGAR ONLINE'}
         </button>
+        <div className="home__alt">
+          <button type="button" className="btn btn--blue home__alt-btn" disabled={conn !== 'online' || busy} onClick={openBots}>
+            🤖 Contra robôs
+          </button>
+        </div>
         <p className="home__queued">{queued > 0 ? `${queued} ${queued === 1 ? 'pessoa esperando' : 'pessoas esperando'} uma mesa agora` : ' '}</p>
 
         <div className="home__secondary">
@@ -116,6 +168,8 @@ export function HomeScreen() {
           <SoundToggle />
         </div>
       </form>
+
+      {picker && <BotPicker busy={busy} onPick={(l) => void pickBots(l)} onClose={() => setPicker(false)} />}
 
       <footer className="home__footer">
         <ConnectionPill />

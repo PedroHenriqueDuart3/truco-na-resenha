@@ -26,7 +26,7 @@ export const BOT_LEVELS: readonly BotLevelDef[] = [
   { id: 'diamante', name: 'Diamante', emoji: '💎', tier: 4, description: 'Joga com o parceiro e escolhe bem cada carta.' },
   { id: 'mestre', name: 'Mestre', emoji: '🎓', tier: 5, description: 'Conta as cartas que já saíram e blefa na hora certa.' },
   { id: 'elite', name: 'Elite', emoji: '⚔️', tier: 6, description: 'Raramente erra e pune cada vacilo.' },
-  { id: 'desafiante', name: 'Desafiante', emoji: '👹', tier: 7, description: 'O mais forte: simula milhares de jogadas antes de decidir.' },
+  { id: 'desafiante', name: 'Desafiante', emoji: '👹', tier: 7, description: 'O mais forte: simula centenas de jogadas a cada decisão.' },
 ];
 
 export function getBotLevel(id: unknown): BotLevelDef | undefined {
