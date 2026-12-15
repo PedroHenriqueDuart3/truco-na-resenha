@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="felt" cx="50%" cy="40%" r="70%">
+      <stop offset="0" stop-color="#2a8a57"/>
+      <stop offset="0.6" stop-color="#146b40"/>
+      <stop offset="1" stop-color="#0b4529"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#7a4b22"/>
+  <rect x="28" y="28" width="456" height="456" rx="92" fill="url(#felt)"/>
+  <g transform="translate(256 300)">
+    <g transform="rotate(-16) translate(-70 -150)">
+      <rect width="140" height="196" rx="14" fill="#fbf5e6" stroke="#00000033" stroke-width="3"/>
+      <path transform="translate(30 50) scale(0.8)" fill="#c62f2f" d="M50 90 C22 70 4 54 4 32 C4 16 16 5 30 5 C40 5 47 11 50 19 C53 11 60 5 70 5 C84 5 96 16 96 32 C96 54 78 70 50 90 Z"/>
+    </g>
+    <g transform="rotate(14) translate(-70 -150)">
+      <rect width="140" height="196" rx="14" fill="#fbf5e6" stroke="#00000033" stroke-width="3"/>
+      <g transform="translate(25 45) scale(0.9)" fill="#1f1d1a">
+        <circle cx="50" cy="27" r="21"/><circle cx="26" cy="58" r="21"/><circle cx="74" cy="58" r="21"/>
+        <path d="M44 50 L56 50 C56 74 60 88 69 97 L31 97 C40 88 44 74 44 50 Z"/>
+      </g>
+      <text x="70" y="182" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="40" fill="#1f1d1a">4</text>
+    </g>
+  </g>
+  <rect x="96" y="376" width="320" height="70" rx="16" fill="#e8483e"/>
+  <text x="256" y="428" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="48" fill="#fff6e6">TRUCO</text>
+</svg>
