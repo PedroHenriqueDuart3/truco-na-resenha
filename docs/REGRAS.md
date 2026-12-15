@@ -110,6 +110,24 @@ que quer comunicar (inclusive blefar). Os adversários não recebem nenhum event
 
 Para alterar, edite `SIGNALS` em `packages/shared/src/catalog.ts` (cliente e servidor usam o mesmo catálogo).
 
+## Sorteio dos times
+
+Em toda partida o servidor sorteia os lugares, com Fisher–Yates e `crypto.randomInt`. Todas as divisões têm
+a mesma chance: 3 duplas possíveis no 2x2 e 10 trios possíveis no 3x3. Isso vale para a fila online, para a
+mesa privada e para as partidas contra robôs. Ninguém escolhe nem troca de time, e cada nova partida da mesa
+privada tem um novo sorteio.
+
+## Modalidade 3x3 (trios)
+
+As mesmas regras do 2x2 valem com 6 jogadores. Onde este documento diz "dupla", leia "trio":
+
+- São 18 cartas na mão dos jogadores e 1 vira. Cada vaza tem 6 cartas.
+- Os times sentam intercalados: assentos pares contra ímpares.
+- Qualquer um dos três adversários responde a um pedido (vale a primeira resposta).
+- Na **mão de onze**, cada jogador do trio com 11 vê as cartas dos **dois** parceiros, só durante a decisão.
+- **Sinais** e **falas de time** chegam aos dois parceiros.
+- A fila 3x3 é separada das outras.
+
 ## Modalidade 1x1 (mano a mano)
 
 As mesmas regras valem com 2 jogadores, um contra o outro:
