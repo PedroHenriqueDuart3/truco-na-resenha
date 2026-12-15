@@ -35,6 +35,8 @@ export interface Timings {
   reconnectGraceMs: number;
   /** Tempo que a sala encerrada permanece disponível (tela de resultado). */
   finishedRoomTtlMs: number;
+  /** Tempo médio que um robô "pensa" antes de agir. */
+  botThinkMs: number;
 }
 
 export interface ServerConfig {
@@ -69,6 +71,7 @@ export function loadConfig(): ServerConfig {
       disconnectedTurnMs: num('DISCONNECTED_TURN_MS', 8_000),
       reconnectGraceMs: num('RECONNECT_GRACE_MS', 90_000),
       finishedRoomTtlMs: num('FINISHED_ROOM_TTL_MS', 120_000),
+      botThinkMs: num('BOT_THINK_MS', 1_100),
     },
   };
 }

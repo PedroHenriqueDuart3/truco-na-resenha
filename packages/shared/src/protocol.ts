@@ -6,6 +6,7 @@
  * do estado (PlayerView), que nunca contém cartas de outros jogadores.
  */
 import type { Card, CardId } from './cards';
+import type { BotLevelId } from './bots';
 import type { Avatar } from './catalog';
 import type { GameModeId } from './rules';
 
@@ -38,6 +39,7 @@ export type ErrorCode =
   | 'INVALID_NICKNAME'
   | 'INVALID_AVATAR'
   | 'INVALID_MODE'
+  | 'INVALID_LEVEL'
   | 'ALREADY_IN_GAME'
   | 'NOT_IN_GAME'
   | 'NOT_YOUR_TURN'
@@ -62,6 +64,8 @@ export interface PublicPlayer {
   avatar: Avatar;
   team: TeamId;
   connected: boolean;
+  /** Nível do robô, ou null para pessoas. Robôs são sempre identificados na mesa. */
+  bot: BotLevelId | null;
   cardsInHand: number;
   isDealer: boolean;
   isMao: boolean;
@@ -251,4 +255,11 @@ export const EV = {
   stats: 'server:stats',
   replaced: 'session:replaced',
   error: 'server:error',
+  /** Inicia uma partida contra robôs (payload: { mode, level }). */
+  botsStart: 'bots:start',
 } as const;
+
+export interface BotsStartRequest {
+  mode: GameModeId;
+  level: BotLevelId;
+}

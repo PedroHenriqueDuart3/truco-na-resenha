@@ -3,7 +3,7 @@
  * da visão enviada pelo servidor; o cliente nunca o altera por conta própria.
  */
 import { create } from 'zustand';
-import type { Avatar, GameModeId, PlayerView, QueueStatus, ServerStats } from '@truco/shared';
+import type { Avatar, BotLevelId, GameModeId, PlayerView, QueueStatus, ServerStats } from '@truco/shared';
 
 export type Screen = 'home' | 'queue' | 'game' | 'result';
 export type ConnState = 'connecting' | 'online' | 'offline';
@@ -35,6 +35,8 @@ interface GameStore {
   playerId: string | null;
   profile: { nickname: string; avatar: Avatar };
   mode: GameModeId;
+  /** Nível dos robôs da partida atual/última (modo contra robôs). */
+  botLevel: BotLevelId | null;
   screen: Screen;
   helpOpen: boolean;
   queue: QueueStatus | null;
@@ -71,6 +73,7 @@ export const useGame = create<GameStore>((set, get) => ({
   playerId: null,
   profile: load(PROFILE_KEY, { nickname: '', avatar: '🤠' as Avatar }),
   mode: 'paulista-2v2',
+  botLevel: null,
   screen: 'home',
   helpOpen: false,
   queue: null,
