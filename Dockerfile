@@ -21,7 +21,9 @@ RUN npm ci --omit=dev -w @truco/server --include-workspace-root=false && npm cac
 COPY --from=build /app/packages/server/dist packages/server/dist
 COPY --from=build /app/packages/client/dist packages/client/dist
 WORKDIR /app/packages/server
+# O processo roda sem root: a pasta do snapshot precisa pertencer ao usuário node.
+RUN mkdir -p data && chown node:node data
 EXPOSE 3001
 USER node
-HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://127.0.0.1:3001/health || exit 1
+HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- "http://127.0.0.1:${PORT}/health" || exit 1
 CMD ["node", "dist/index.js"]
