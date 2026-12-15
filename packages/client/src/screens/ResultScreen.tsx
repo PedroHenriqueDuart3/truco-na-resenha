@@ -1,0 +1,105 @@
+import { useMemo } from 'react';
+import { TEAM_NAMES } from '@truco/shared';
+import { leaveGame, playAgain } from '../net/actions';
+import { betName } from '../lib/seats';
+import { useGame } from '../store/useGame';
+
+function formatDuration(ms: number) {
+  const m = Math.floor(ms / 60000);
+  const s = Math.floor((ms % 60000) / 1000);
+  return `${m}min ${s.toString().padStart(2, '0')}s`;
+}
+
+function Confetti() {
+  const pieces = useMemo(
+    () =>
+      Array.from({ length: 36 }, (_, i) => ({
+        left: Math.random() * 100,
+        delay: Math.random() * 1.2,
+        dur: 2.4 + Math.random() * 1.6,
+        color: ['#f4b53f', '#3b8cff', '#ff5a4f', '#3fbf6f', '#fff6e6'][i % 5],
+        rot: Math.random() * 360,
+      })),
+    [],
+  );
+  return (
+    <div className="confetti" aria-hidden="true">
+      {pieces.map((p, i) => (
+        <span
+          key={i}
+          style={{ left: `${p.left}%`, animationDelay: `${p.delay}s`, animationDuration: `${p.dur}s`, background: p.color, transform: `rotate(${p.rot}deg)` }}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function ResultScreen() {
+  const view = useGame((s) => s.view);
+  const r = view?.matchResult;
+  if (!view || !r) return null;
+  const won = r.winnerTeam === view.myTeam;
+  const abandoned = r.abandonedSeat !== null ? view.players[r.abandonedSeat] : null;
+  const best = [...r.stats].sort((a, b) => b.tricksWon - a.tricksWon)[0];
+
+  return (
+    <main className={`result ${won ? 'is-win' : 'is-loss'} team-${r.winnerTeam}`}>
+      {won && <Confetti />}
+      <div className="result__card panel">
+        <p className="result__kicker">{won ? 'Vitória da resenha!' : 'Não foi dessa vez…'}</p>
+        <h1 className="result__title">{won ? 'VOCÊS GANHARAM!' : `${TEAM_NAMES[r.winnerTeam].toUpperCase()} VENCEU`}</h1>
+        {r.reason === 'abandon' && abandoned && (
+          <p className="result__note">{abandoned.nickname} saiu da partida — vitória por W.O. da {TEAM_NAMES[r.winnerTeam]}.</p>
+        )}
+
+        <div className="result__score">
+          {([0, 1] as const).map((team) => (
+            <div key={team} className={`result__team team-${team} ${team === r.winnerTeam ? 'is-winner' : ''}`}>
+              <span className="result__team-name">
+                {TEAM_NAMES[team]} {team === view.myTeam && <em>(vocês)</em>}
+              </span>
+              <strong>{r.finalScore[team]}</strong>
+              <span className="result__players">
+                {view.players
+                  .filter((p) => p.team === team)
+                  .map((p) => `${p.avatar} ${p.nickname}`)
+                  .join('  ·  ')}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <div className="result__stats">
+          <div><span>Mãos jogadas</span><strong>{r.handsPlayed}</strong></div>
+          <div><span>Duração</span><strong>{formatDuration(r.durationMs)}</strong></div>
+          <div><span>Maior aposta aceita</span><strong>{r.biggestBet > 1 ? betName(r.biggestBet) : '—'}</strong></div>
+          <div><span>Rei das vazas</span><strong>{best && best.tricksWon > 0 ? `${view.players[best.seat].avatar} ${view.players[best.seat].nickname}` : '—'}</strong></div>
+        </div>
+
+        <table className="result__table">
+          <thead>
+            <tr><th>Jogador</th><th>Vazas</th><th>Pedidos</th><th>Manilhas</th></tr>
+          </thead>
+          <tbody>
+            {r.stats.map((s) => {
+              const p = view.players[s.seat];
+              return (
+                <tr key={s.seat} className={`team-${p.team}`}>
+                  <td><span className="result__dot" />{p.avatar} {p.seat === view.mySeat ? 'Você' : p.nickname}</td>
+                  <td>{s.tricksWon}</td>
+                  <td>{s.trucosCalled}</td>
+                  <td>{s.manilhasPlayed}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+
+        <div className="result__actions">
+          <button type="button" className="btn btn--big btn--green" onClick={() => void playAgain()}>JOGAR NOVAMENTE</button>
+          <button type="button" className="btn btn--ghost" onClick={() => void leaveGame()}>SAIR</button>
+        </div>
+      </div>
+    </main>
+  );
+}
