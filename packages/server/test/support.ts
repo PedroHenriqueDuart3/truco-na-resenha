@@ -1,5 +1,5 @@
 import { io as connect, type Socket } from 'socket.io-client';
-import { EV, type Ack, type ChatMessage, type HelloResponse, type PlayerView, type QueueStatus, type Signal } from '@truco/shared';
+import { EV, type Ack, type ChatMessage, type HelloResponse, type PlayerView, type PrivateTableView, type QueueStatus, type Signal, type TableClosed } from '@truco/shared';
 import { createGameServer, type GameServer } from '../src/app';
 import type { ServerConfig, Timings } from '../src/config';
 import type { SnapshotStore } from '../src/persistence/SnapshotStore';
@@ -46,6 +46,8 @@ export class TestClient {
   queue: QueueStatus | null = null;
   matchFound: { roomId: string } | null = null;
   closed = false;
+  table: PrivateTableView | null = null;
+  tableClosed: TableClosed[] = [];
 
   constructor(
     readonly url: string,
@@ -63,6 +65,11 @@ export class TestClient {
     this.socket.on(EV.queueStatus, (q: QueueStatus) => (this.queue = q));
     this.socket.on(EV.matchFound, (m: { roomId: string }) => (this.matchFound = m));
     this.socket.on(EV.gameClosed, () => (this.closed = true));
+    this.socket.on(EV.tableState, (t: PrivateTableView) => (this.table = t));
+    this.socket.on(EV.tableClosed, (c: TableClosed) => {
+      this.tableClosed.push(c);
+      this.table = null;
+    });
     await new Promise<void>((resolve, reject) => {
       this.socket.once('connect', () => resolve());
       this.socket.once('connect_error', reject);
@@ -83,6 +90,11 @@ export class TestClient {
     if (!p.ok) throw new Error(p.message);
     const q = await this.emit(EV.queueJoin, { mode });
     if (!q.ok) throw new Error(q.message);
+  }
+
+  async profile(avatar = '🤠'): Promise<void> {
+    const p = await this.emit(EV.setProfile, { nickname: this.name, avatar });
+    if (!p.ok) throw new Error(p.message);
   }
 
   act(action: unknown, actionId = `a${++counter}-${Math.random().toString(36).slice(2)}`) {
