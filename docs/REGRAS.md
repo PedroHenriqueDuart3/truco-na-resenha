@@ -120,3 +120,18 @@ As mesmas regras valem com 2 jogadores, um contra o outro:
 - A **mão de ferro**, o truco e as cartas cobertas funcionam como no 2x2.
 - **Sinais** e **falas de dupla** não existem nessa modalidade, e o servidor recusa os dois. As falas para a mesa continuam disponíveis.
 - A fila 1x1 é separada da fila 2x2.
+
+## Robôs
+
+Os robôs seguem exatamente as mesmas regras e passam pela mesma validação do servidor que uma pessoa.
+Eles só conhecem o que um jogador naquele lugar veria.
+
+| Nível | Como joga |
+|---|---|
+| 🥉 Bronze | Joga cartas a esmo com frequência, aceita pedido com mão ruim e quase nunca pede truco. |
+| 🥇 Ouro | Conhece o básico, mas pede truco "no escuro" e corre com facilidade. |
+| 💿 Platina | Economiza cartas (ganha com a menor carta suficiente) e lembra o que já saiu. |
+| 💎 Diamante | Escolhe cada carta por simulação e leva o placar em conta. |
+| 🎓 Mestre | Lê os pedidos dos adversários e blefa depois da primeira vaza. |
+| ⚔️ Elite | Como o Mestre, com mais simulações e quase sem erros. |
+| 👹 Desafiante | Sem ruído nem descuido: o máximo de simulações a cada decisão. |

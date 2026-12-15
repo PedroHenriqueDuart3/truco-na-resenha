@@ -35,6 +35,9 @@ Navegador (React + Vite)                         Servidor (Node + Fastify + Sock
 | `security/validate.ts` | Validação estrita de cada payload recebido. |
 | `persistence/SnapshotStore.ts` | Snapshot periódico (2 s) e no desligamento: arquivo ou Redis. |
 | `gateway/socketGateway.ts` | Eventos Socket.IO → serviços. Limite de conexões por IP. |
+| `bots/simulate.ts` | Simulação Monte Carlo do resto da mão a partir da visão de um jogador. |
+| `bots/BotPlayer.ts` | Robô: decide carta, truco, resposta e mão de onze; conversa com o parceiro humano. |
+| `bots/profiles.ts` | Parâmetros dos 7 níveis (simulações, ruído, erros, memória, blefe, leitura). |
 
 ### Fluxo de uma jogada
 
@@ -54,6 +57,29 @@ A visão de um jogador tem ~2–4 KB. Enviar a visão completa a cada mudança t
 reconexão trivial (o primeiro estado recebido já é completo), elimina divergências e
 simplifica o cliente. Os eventos recentes (`events`, com `seq`) acompanham a visão para
 o cliente tocar sons/animações sem reprocessar eventos antigos.
+
+### Robôs
+
+Os robôs rodam **no servidor**, dentro da `GameRoom`, e decidem a partir da mesma `PlayerView`
+que um humano naquele lugar receberia. Por isso não há como "trapacear": a mão dos adversários e
+a do parceiro nunca chegam ao robô, exceto as cartas do parceiro na mão de onze, que a regra mostra
+a qualquer jogador.
+
+- **Decisão.** O robô sorteia as cartas desconhecidas e simula o resto da mão centenas de vezes. Isso
+  dá a chance de vencer a mão, usada para pedir, aceitar, correr ou aumentar e para decidir a mão de
+  onze. Os níveis altos também simulam cada carta candidata antes de jogar.
+- **Níveis.** A diferença entre os níveis vem do número de simulações, do ruído na avaliação, de jogadas
+  desastradas, da memória das cartas que já saíram, do blefe, da atenção ao placar e da leitura dos
+  adversários: quem pediu truco tende a ter carta boa.
+- **Força medida.** A força relativa é medida com `npx tsx scripts/bot-arena.ts`. Em 160 partidas por
+  confronto, cada nível vence o anterior, e o Desafiante vence o Bronze em cerca de 72% delas. O truco
+  tem muita sorte: nem o melhor jogador ganha sempre.
+- **Tempo.** O robô "pensa" `BOT_THINK_MS` (~1,1 s, com variação) antes de agir.
+- **Decisões de dupla.** Para responder a truco e na mão de onze, um robô com parceiro humano conectado
+  **não decide sozinho**: manda uma fala de dupla com a opinião e espera. Se o prazo acabar, o robô
+  decide no lugar da jogada automática.
+- **Transparência.** Robôs aparecem sempre com 🤖 e o nível (`PublicPlayer.bot`). Eles nunca entram na
+  fila pública: só jogam no modo "contra robôs" ou quando o anfitrião de uma mesa privada os adiciona.
 
 ### Escalabilidade
 

@@ -5,6 +5,8 @@ Sem cadastro e sem login: você escolhe um apelido e um avatar e entra na fila.
 
 - **2x2 (duplas):** quando quatro pessoas estão na fila, o servidor abre uma mesa, sorteia as duplas e quem começa.
 - **1x1 (mano a mano):** duas pessoas na fila 1x1 já formam uma mesa.
+- **Contra robôs:** a partida começa na hora, com 7 níveis de dificuldade (Bronze, Ouro, Platina,
+  Diamante, Mestre, Elite e Desafiante). Os robôs aparecem sempre com 🤖 e nunca entram na fila online.
 
 É grátis e sem apostas. Não há dinheiro, moedas, loja nem compras.
 
@@ -94,6 +96,7 @@ cp .env.example .env
 | `TRICK_END_MS` / `HAND_END_MS` | `1700` / `3200` | Pausas para mostrar o fim da vaza e o fim da mão |
 | `MAX_CONNECTIONS_PER_IP` | `16` | Limite de conexões simultâneas por IP |
 | `RATE_LIMIT_MULTIPLIER` | `1` | Multiplica os limites de taxa (útil em testes de carga) |
+| `BOT_THINK_MS` | `1100` | Tempo médio que um robô "pensa" antes de jogar |
 | `VITE_SERVER_URL` | (mesma origem) | Usada no build do cliente quando o front é hospedado separado do servidor |
 
 ## Docker
@@ -136,7 +139,11 @@ Ao subir, o servidor mostra no terminal o IP na rede local, por exemplo `[truco]
 Abra o endereço em até 4 celulares ou computadores da mesma rede.
 Se não conectar, libere a porta no firewall do Windows.
 
-### 3. Sozinho, com robôs de teste (só para desenvolvimento)
+### 3. Sozinho, contra os robôs do jogo
+
+Toque em **🤖 Contra robôs** na tela inicial e escolha o nível. A partida começa na hora.
+
+### 4. Robôs de teste para a fila online (só para desenvolvimento)
 
 ```bash
 npm run bots -- 3                              # 3 robôs em http://localhost:3001
@@ -161,6 +168,8 @@ npm run typecheck   # checagem de tipos dos 3 pacotes
 | Motor | `packages/server/test/match.test.ts` | Truco, seis, nove e doze; aceitar, correr e aumentar; mão de onze, mão de ferro, carta coberta, fim aos 12, tempo esgotado, W.O. |
 | Fila | `packages/server/test/matchmaking.test.ts` | Ordem de chegada, sorteio de lugares e duplas |
 | Multiplayer | `packages/server/test/multiplayer.test.ts` | Servidor real com **4 clientes Socket.IO** (detalhes abaixo) |
+| Robôs | `packages/server/test/bots.test.ts` | Decisões, legalidade em todos os níveis, força relativa e partida completa via WebSocket |
+| 1x1 | `packages/server/test/mode1v1.test.ts` | Motor e multiplayer do mano a mano |
 | Worker | `packages/client/src/workers/worker.test.ts` | Análise de força da mão, síntese de áudio, posições na mesa |
 
 A suíte multiplayer joga partidas completas e verifica:
