@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { BOT_LEVELS, getBotLevel, getMode, TEAM_NAMES, tablePath, type BotLevelId, type PrivateTableView, type TableSeatView } from '@truco/shared';
+import { BOT_LEVELS, getBotLevel, getMode, tablePath, type BotLevelId, type PrivateTableView, type TableSeatView } from '@truco/shared';
 import { playSound } from '../audio/sound';
 import { Logo } from '../components/common';
-import { leaveTable, tableBot, tableKick, tableNewCode, tableSeat, tableShuffle, tableStart } from '../net/actions';
+import { leaveTable, tableBot, tableKick, tableNewCode, tableStart } from '../net/actions';
 import { useGame } from '../store/useGame';
 
 /** Copia texto com a API moderna e, sem ela (http na rede local), pelo método antigo. */
@@ -111,13 +111,13 @@ function SeatCard({ seat, table, isHost }: { seat: TableSeatView; table: Private
   const bot = getBotLevel(seat.bot);
   const lobby = table.status === 'lobby';
   return (
-    <div className={`lobby__seat team-${seat.team} kind-${seat.kind} ${mine ? 'is-me' : ''} ${seat.connected ? '' : 'is-offline'}`}>
+    <div className={`lobby__seat kind-${seat.kind} ${mine ? 'is-me' : ''} ${seat.connected ? '' : 'is-offline'}`}>
       <div className="lobby__avatar" aria-hidden="true">
         {seat.kind === 'empty' ? '＋' : seat.avatar}
         {bot && <span className="lobby__badge">🤖</span>}
       </div>
       <div className="lobby__who">
-        <strong>{seat.kind === 'empty' ? 'Lugar vago' : mine ? `${seat.nickname} (você)` : seat.nickname}</strong>
+        <strong>{seat.kind === 'empty' ? 'Vaga aberta' : mine ? `${seat.nickname} (você)` : seat.nickname}</strong>
         <small>
           {seat.isHost && '👑 anfitrião · '}
           {bot ? `robô ${bot.name}` : seat.kind === 'human' ? (seat.connected ? 'pronto' : 'desconectado') : 'esperando alguém'}
@@ -125,11 +125,6 @@ function SeatCard({ seat, table, isHost }: { seat: TableSeatView; table: Private
       </div>
       {lobby && (
         <div className="lobby__seat-actions">
-          {seat.kind === 'empty' && !mine && (
-            <button type="button" className="btn btn--ghost btn--small" onClick={() => void tableSeat(seat.seat)}>
-              Sentar aqui
-            </button>
-          )}
           {isHost && seat.kind !== 'human' && <BotSelect value={seat.bot ?? ''} allowRemove={seat.kind === 'bot'} onChange={(l) => void tableBot(seat.seat, l)} />}
           {isHost && seat.kind === 'human' && !mine && (
             <button type="button" className="btn btn--ghost btn--small lobby__kick" onClick={() => void tableKick(seat.seat)}>
@@ -152,7 +147,7 @@ export function LobbyScreen() {
   const solo = table.seats.length === 2;
   const host = table.seats.find((s) => s.isHost);
   const full = table.seats.every((s) => s.kind !== 'empty');
-  const teams = solo ? [[table.seats[0]], [table.seats[1]]] : [[table.seats[0], table.seats[2]], [table.seats[1], table.seats[3]]];
+  const filled = table.seats.filter((s) => s.kind !== 'empty').length;
 
   async function start() {
     setBusy(true);
@@ -172,15 +167,16 @@ export function LobbyScreen() {
 
       <InviteCard table={table} isHost={isHost} />
 
-      <section className="lobby__teams" aria-label="Lugares">
-        {teams.map((list, team) => (
-          <div key={team} className={`lobby__team team-${team}`}>
-            <h2>{solo ? `Lado ${team === 0 ? 'Azul' : 'Vermelho'}` : TEAM_NAMES[team]}</h2>
-            {list.map((s) => (
-              <SeatCard key={s.seat} seat={s} table={table} isHost={isHost} />
-            ))}
-          </div>
-        ))}
+      <section className="lobby__people" aria-label="Jogadores">
+        <h2>
+          Na mesa <span>{filled}/{table.seats.length}</span>
+        </h2>
+        {!solo && <p className="lobby__draw">🎲 Os times são sorteados quando a partida começa. Ninguém escolhe e não dá para trocar.</p>}
+        <div className="lobby__seats">
+          {table.seats.map((s) => (
+            <SeatCard key={s.seat} seat={s} table={table} isHost={isHost} />
+          ))}
+        </div>
       </section>
 
       <footer className="lobby__foot">
@@ -189,16 +185,9 @@ export function LobbyScreen() {
             <span className="spinner" /> Partida em andamento…
           </p>
         ) : isHost ? (
-          <>
-            {!solo && (
-              <button type="button" className="btn btn--ghost" onClick={() => void tableShuffle()}>
-                🎲 Sortear lugares
-              </button>
-            )}
-            <button type="button" className="btn btn--big btn--green" disabled={!full || busy} onClick={() => void start()}>
-              {full ? 'COMEÇAR PARTIDA' : 'ESPERANDO A MESA ENCHER'}
-            </button>
-          </>
+          <button type="button" className="btn btn--big btn--green" disabled={!full || busy} onClick={() => void start()}>
+            {full ? (solo ? 'COMEÇAR PARTIDA' : '🎲 SORTEAR TIMES E COMEÇAR') : 'ESPERANDO A MESA ENCHER'}
+          </button>
         ) : (
           <p className="lobby__wait">
             <span className="spinner" /> Esperando {host?.nickname ?? 'o anfitrião'} começar a partida…

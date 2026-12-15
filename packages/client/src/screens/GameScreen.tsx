@@ -6,6 +6,7 @@ import { MyHand } from '../components/table/MyHand';
 import { BetOverlay, HandResultBanner, OnzeOverlay } from '../components/table/Overlays';
 import { ChatPanel, SignalsPanel } from '../components/table/Panels';
 import { PlayerSeat } from '../components/table/PlayerSeat';
+import { TeamDraw } from '../components/table/TeamDraw';
 import { TrickArea, TrickPips, ViraDeck } from '../components/table/TableCenter';
 import { leaveGame, sendAction } from '../net/actions';
 import { betName, isSolo, relPos } from '../lib/seats';
@@ -158,6 +159,7 @@ export function GameScreen() {
       {panel === 'chat' && <ChatPanel teamChat={!solo} onClose={() => setPanel(null)} />}
       {panel === 'menu' && <GameMenu onClose={() => setPanel(null)} onLeave={() => { setPanel(null); setConfirmLeave(true); }} />}
 
+      <TeamDraw key={view.roomId} view={view} />
       <BetOverlay view={view} />
       <OnzeOverlay view={view} />
       <HandResultBanner view={view} />

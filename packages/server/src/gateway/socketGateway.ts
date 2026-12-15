@@ -354,14 +354,6 @@ export function attachGateway(deps: GatewayDeps) {
       return res;
     };
 
-    on(EV.tableSeat, 'table', (payload, session) =>
-      tableAction(session, (t, s) => {
-        const seat = parseSeat(payload);
-        if (seat === null) return err('INVALID_PAYLOAD', 'Lugar inválido.');
-        return tables.moveSeat(t, s.playerId, seat);
-      }),
-    );
-
     on(EV.tableBot, 'table', (payload, session) =>
       tableAction(session, (t, s) => {
         const req = parseTableBot(payload);
@@ -383,7 +375,6 @@ export function attachGateway(deps: GatewayDeps) {
       }),
     );
 
-    on(EV.tableShuffle, 'table', (_payload, session) => tableAction(session, (t, s) => tables.shuffleSeats(t, s.playerId)));
     on(EV.tableNewCode, 'table', (_payload, session) => tableAction(session, (t, s) => tables.newCode(t, s.playerId)));
 
     on(EV.tableStart, 'queue', (_payload, session) =>
@@ -402,7 +393,7 @@ export function attachGateway(deps: GatewayDeps) {
           const queued = matchmaker.leave(m.playerId);
           if (queued) broadcastQueue(queued);
         }
-        const room = rooms.createSeated(t.mode, seats);
+        const room = rooms.createDrawn(t.mode, seats);
         tables.markPlaying(t, room.id);
         deps.log(`Mesa privada ${t.id}: partida ${room.id} começou`);
         for (const m of check.members) if (!m.bot) io.to(playerChannel(m.playerId)).emit(EV.matchFound, { roomId: room.id, mode: t.mode });

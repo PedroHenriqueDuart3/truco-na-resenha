@@ -53,7 +53,7 @@ describe('PrivateTableManager', () => {
     expect(tm.join(t, beto, old)).toMatchObject({ ok: false, code: 'WRONG_CODE' });
   });
 
-  it('mesa cheia, troca de lugar, robôs, remoção e permissões do anfitrião', () => {
+  it('mesa cheia, robôs, remoção e permissões do anfitrião', () => {
     const tm = new PrivateTableManager(seededRng(2));
     const t = tm.create(host, 'paulista-2v2');
     tm.join(t, ana, t.code);
@@ -70,16 +70,12 @@ describe('PrivateTableManager', () => {
     expect(tm.checkStart(t, 'h', (id) => id !== 'b')).toMatchObject({ ok: false, code: 'TABLE_NOT_READY' });
 
     expect(tm.setBot(t, 'h', 3, null).ok).toBe(true);
-    expect(tm.moveSeat(t, 'a', 3).ok).toBe(true);
-    expect(t.seats[1]).toBeNull();
-    expect(tm.moveSeat(t, 'b', 3)).toMatchObject({ ok: false, code: 'SEAT_TAKEN' });
     expect(tm.kick(t, 'a', 2)).toMatchObject({ ok: false, code: 'NOT_HOST' });
     expect(tm.kick(t, 'h', 2)).toMatchObject({ ok: true, playerId: 'b' });
     expect(tm.checkStart(t, 'h', () => true)).toMatchObject({ ok: false, code: 'TABLE_NOT_READY' });
 
     tm.join(t, caio, t.code);
     tm.join(t, dani, t.code);
-    expect(tm.shuffleSeats(t, 'h').ok).toBe(true);
     expect(t.seats.filter(Boolean)).toHaveLength(4);
   });
 
@@ -168,11 +164,12 @@ describe('Mesa privada via WebSocket', () => {
     await waitFor(() => host.view && ana.view && beto.view, 3000, 'partida começar');
     expect(new Set([host.view!.roomId, ana.view!.roomId, beto.view!.roomId]).size).toBe(1);
     expect(intruso.view).toBeNull();
-    // Lugares escolhidos no lobby são respeitados.
-    expect(host.view!.mySeat).toBe(0);
-    expect(ana.view!.mySeat).toBe(1);
-    expect(beto.view!.mySeat).toBe(2);
-    expect(host.view!.players[3].bot).toBe('diamante');
+    // Cada um num lugar diferente, dois em cada time, com o robô no lugar que sobrou.
+    const taken = [host, ana, beto].map((c) => c.view!.mySeat);
+    expect(new Set(taken).size).toBe(3);
+    const botSeat = [0, 1, 2, 3].find((s) => !taken.includes(s))!;
+    expect(host.view!.players[botSeat].bot).toBe('diamante');
+    expect(host.view!.players.filter((p) => p.team === 0)).toHaveLength(2);
     await waitFor(() => host.table?.status === 'playing', 2000, 'mesa em jogo');
     expect(await intruso.emit(EV.tableJoin, { tableId: table.id, code: table.code })).toMatchObject({ ok: false, code: 'TABLE_BUSY' });
 

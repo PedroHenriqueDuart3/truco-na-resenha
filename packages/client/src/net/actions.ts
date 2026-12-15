@@ -162,10 +162,8 @@ async function tableEmit(event: string, payload?: unknown): Promise<boolean> {
   return res.ok;
 }
 
-export const tableSeat = (seat: number) => tableEmit(EV.tableSeat, { seat });
 export const tableBot = (seat: number, level: BotLevelId | null) => tableEmit(EV.tableBot, { seat, level });
 export const tableKick = (seat: number) => tableEmit(EV.tableKick, { seat });
-export const tableShuffle = () => tableEmit(EV.tableShuffle);
 export const tableNewCode = () => tableEmit(EV.tableNewCode);
 export const tableStart = () => tableEmit(EV.tableStart);
 
