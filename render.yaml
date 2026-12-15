@@ -1,0 +1,14 @@
+# Blueprint da Render: no painel, New > Blueprint e escolha este repositório.
+services:
+  - type: web
+    name: truco-na-resenha
+    runtime: docker
+    plan: free
+    region: virginia
+    healthCheckPath: /health
+    # Só publica quando os testes do GitHub Actions passam.
+    autoDeployTrigger: checksPass
+    envVars:
+      # A Render fica atrás da Cloudflare, que sempre sobrescreve este cabeçalho.
+      - key: CLIENT_IP_HEADER
+        value: cf-connecting-ip
