@@ -98,6 +98,8 @@ cp .env.example .env
 | `RECONNECT_GRACE_MS` | `90000` | Prazo para voltar. Passado o prazo, a dupla perde por W.O. |
 | `TRICK_END_MS` / `HAND_END_MS` | `1700` / `3200` | Pausas para mostrar o fim da vaza e o fim da mão |
 | `MAX_CONNECTIONS_PER_IP` | `16` | Limite de conexões simultâneas por IP |
+| `TRUST_PROXY` | `0` | Quantos proxies existem na frente do servidor. Define qual entrada do `X-Forwarded-For` é o IP real. |
+| `CLIENT_IP_HEADER` | (vazio) | Cabeçalho de IP que o provedor sempre sobrescreve, como `cf-connecting-ip`. Só defina se todo o tráfego passa por ele. |
 | `RATE_LIMIT_MULTIPLIER` | `1` | Multiplica os limites de taxa (útil em testes de carga) |
 | `BOT_THINK_MS` | `1100` | Tempo médio que um robô "pensa" antes de jogar |
 | `VITE_SERVER_URL` | (mesma origem) | Usada no build do cliente quando o front é hospedado separado do servidor |
