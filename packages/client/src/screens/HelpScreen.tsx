@@ -18,7 +18,7 @@ export function HelpScreen() {
         <section>
           <h2>O jogo</h2>
           <p>
-            Truco Paulista em <strong>duplas</strong> (2 contra 2), com baralho de 40 cartas (sem 8, 9, 10 e coringas).
+            Truco Paulista em <strong>duplas</strong> (2 contra 2) ou <strong>mano a mano</strong> (1 contra 1), com baralho de 40 cartas (sem 8, 9, 10 e coringas).
             Cada jogador recebe 3 cartas. Ganha quem fizer <strong>12 pontos</strong> primeiro.
           </p>
           <p>
@@ -126,6 +126,7 @@ export function HelpScreen() {
             <li>As duplas são <strong>sorteadas</strong> pelo servidor quando 4 pessoas entram na mesma modalidade.</li>
             <li>Você fica embaixo, seu parceiro em cima e os adversários nas laterais. Cores: <span className="help__blue">Dupla Azul</span> e <span className="help__red">Dupla Vermelha</span>.</li>
             <li>Use <strong>Falas</strong> para mensagens rápidas para a mesa ou só para a dupla.</li>
+            <li>No <strong>1x1</strong> não há parceiro: o adversário senta à sua frente, não existem sinais nem falas de dupla, e na mão de onze você decide só com as suas cartas.</li>
           </ul>
         </section>
 

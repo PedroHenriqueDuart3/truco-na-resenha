@@ -77,10 +77,10 @@ export class TestClient {
     return this.socket.timeout(3000).emitWithAck(event, payload) as Promise<Ack<T>>;
   }
 
-  async enter(avatar = '🤠'): Promise<void> {
+  async enter(avatar = '🤠', mode = 'paulista-2v2'): Promise<void> {
     const p = await this.emit(EV.setProfile, { nickname: this.name, avatar });
     if (!p.ok) throw new Error(p.message);
-    const q = await this.emit(EV.queueJoin, { mode: 'paulista-2v2' });
+    const q = await this.emit(EV.queueJoin, { mode });
     if (!q.ok) throw new Error(q.message);
   }
 

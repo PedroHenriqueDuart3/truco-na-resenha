@@ -53,5 +53,9 @@ describe('Posições na mesa', () => {
     expect(relPos(3, 2)).toBe('right');
     expect(relPos(0, 2)).toBe('top');
     expect(relPos(1, 2)).toBe('left');
+    // 1x1: o adversário fica sempre à frente.
+    expect(relPos(1, 0, 2)).toBe('top');
+    expect(relPos(0, 1, 2)).toBe('top');
+    expect(relPos(1, 1, 2)).toBe('bottom');
   });
 });

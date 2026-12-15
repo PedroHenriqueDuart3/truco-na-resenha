@@ -41,22 +41,24 @@ export function ResultScreen() {
   const won = r.winnerTeam === view.myTeam;
   const abandoned = r.abandonedSeat !== null ? view.players[r.abandonedSeat] : null;
   const best = [...r.stats].sort((a, b) => b.tricksWon - a.tricksWon)[0];
+  const solo = view.players.length === 2;
+  const sideName = (team: 0 | 1) => (solo ? (view.players.find((p) => p.team === team)?.nickname ?? TEAM_NAMES[team]) : TEAM_NAMES[team]);
 
   return (
     <main className={`result ${won ? 'is-win' : 'is-loss'} team-${r.winnerTeam}`}>
       {won && <Confetti />}
       <div className="result__card panel">
         <p className="result__kicker">{won ? 'Vitória da resenha!' : 'Não foi dessa vez…'}</p>
-        <h1 className="result__title">{won ? 'VOCÊS GANHARAM!' : `${TEAM_NAMES[r.winnerTeam].toUpperCase()} VENCEU`}</h1>
+        <h1 className="result__title">{won ? (solo ? 'VOCÊ GANHOU!' : 'VOCÊS GANHARAM!') : `${sideName(r.winnerTeam).toUpperCase()} VENCEU`}</h1>
         {r.reason === 'abandon' && abandoned && (
-          <p className="result__note">{abandoned.nickname} saiu da partida — vitória por W.O. da {TEAM_NAMES[r.winnerTeam]}.</p>
+          <p className="result__note">{abandoned.nickname} saiu da partida — vitória por W.O. {solo ? 'de' : 'da'} {sideName(r.winnerTeam)}.</p>
         )}
 
         <div className="result__score">
           {([0, 1] as const).map((team) => (
             <div key={team} className={`result__team team-${team} ${team === r.winnerTeam ? 'is-winner' : ''}`}>
               <span className="result__team-name">
-                {TEAM_NAMES[team]} {team === view.myTeam && <em>(vocês)</em>}
+                {sideName(team)} {team === view.myTeam && <em>{solo ? '(você)' : '(vocês)'}</em>}
               </span>
               <strong>{r.finalScore[team]}</strong>
               <span className="result__players">
