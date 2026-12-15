@@ -2,7 +2,7 @@
  * Validação estrita dos payloads recebidos. Nada que venha do cliente é confiável:
  * tudo é verificado quanto a tipo, tamanho e valores permitidos.
  */
-import { getMode, isBotLevel, isTableCodeFormat, isTableIdFormat, type ActionEnvelope, type BotLevelId, type BotsStartRequest, type GameModeId, type HelloRequest, type PlayerAction } from '@truco/shared';
+import { getMode, isBotLevel, isTableCodeFormat, isTableIdFormat, MAX_SEATS, type ActionEnvelope, type BotLevelId, type BotsStartRequest, type GameModeId, type HelloRequest, type PlayerAction } from '@truco/shared';
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isShortString = (v: unknown, max: number): v is string => typeof v === 'string' && v.length > 0 && v.length <= max;
@@ -86,7 +86,7 @@ export function parseTableJoin(v: unknown): { tableId: string; code: string } | 
 
 export function parseSeat(v: unknown): number | null {
   const seat = isObj(v) ? v.seat : null;
-  return typeof seat === 'number' && Number.isInteger(seat) && seat >= 0 && seat < 4 ? seat : null;
+  return typeof seat === 'number' && Number.isInteger(seat) && seat >= 0 && seat < MAX_SEATS ? seat : null;
 }
 
 export function parseTableBot(v: unknown): { seat: number; level: BotLevelId | null } | null {

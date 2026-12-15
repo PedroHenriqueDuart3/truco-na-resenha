@@ -36,7 +36,7 @@ export function QueueScreen() {
       {found ? (
         <div className="queue__found">
           <h1>{level ? `Robôs ${level.name} ${level.emoji}` : 'Partida encontrada!'}</h1>
-          <p>{level ? 'Os robôs estão puxando as cadeiras…' : needed > 2 ? 'Sorteando as duplas e embaralhando…' : 'Embaralhando as cartas…'}</p>
+          <p>{level ? 'Os robôs estão puxando as cadeiras…' : needed > 2 ? `Sorteando ${needed > 4 ? 'os trios' : 'as duplas'} e embaralhando…` : 'Embaralhando as cartas…'}</p>
         </div>
       ) : (
         <div className="queue__info">
@@ -54,7 +54,7 @@ export function QueueScreen() {
           <p className="queue__count">
             <strong>{waiting}</strong> de {needed} na mesa
           </p>
-          <p className="queue__tip">{needed > 2 ? 'As duplas são sorteadas quando a mesa enche. Chame os amigos para entrar na mesma modalidade!' : 'Mano a mano: você enfrenta o próximo que entrar na fila 1x1.'}</p>
+          <p className="queue__tip">{needed > 2 ? `${needed > 4 ? 'Os trios são sorteados' : 'As duplas são sorteadas'} quando a mesa enche. Chame os amigos para entrar na mesma modalidade!` : 'Mano a mano: você enfrenta o próximo que entrar na fila 1x1.'}</p>
           <button type="button" className="btn btn--ghost" onClick={() => void leaveQueue()}>
             Cancelar busca
           </button>

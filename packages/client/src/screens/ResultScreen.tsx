@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { TEAM_NAMES } from '@truco/shared';
+import { teamLabel } from '@truco/shared';
 import { backToTable, leaveGame, leaveTable, playAgain } from '../net/actions';
 import { betName } from '../lib/seats';
 import { useGame } from '../store/useGame';
@@ -43,7 +43,7 @@ export function ResultScreen() {
   const abandoned = r.abandonedSeat !== null ? view.players[r.abandonedSeat] : null;
   const best = [...r.stats].sort((a, b) => b.tricksWon - a.tricksWon)[0];
   const solo = view.players.length === 2;
-  const sideName = (team: 0 | 1) => (solo ? (view.players.find((p) => p.team === team)?.nickname ?? TEAM_NAMES[team]) : TEAM_NAMES[team]);
+  const sideName = (team: 0 | 1) => (solo && view.players.find((p) => p.team === team)?.nickname) || teamLabel(team, view.players.length);
 
   return (
     <main className={`result ${won ? 'is-win' : 'is-loss'} team-${r.winnerTeam}`}>
@@ -52,7 +52,7 @@ export function ResultScreen() {
         <p className="result__kicker">{won ? 'Vitória da resenha!' : 'Não foi dessa vez…'}</p>
         <h1 className="result__title">{won ? (solo ? 'VOCÊ GANHOU!' : 'VOCÊS GANHARAM!') : `${sideName(r.winnerTeam).toUpperCase()} VENCEU`}</h1>
         {r.reason === 'abandon' && abandoned && (
-          <p className="result__note">{abandoned.nickname} saiu da partida — vitória por W.O. {solo ? 'de' : 'da'} {sideName(r.winnerTeam)}.</p>
+          <p className="result__note">{abandoned.nickname} saiu da partida — vitória por W.O. {solo ? 'de' : view.players.length > 4 ? 'do' : 'da'} {sideName(r.winnerTeam)}.</p>
         )}
 
         <div className="result__score">

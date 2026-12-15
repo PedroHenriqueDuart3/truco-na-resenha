@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { BOT_LEVEL_IDS, EV, type BotLevelId, type PlayerView } from '@truco/shared';
+import { BOT_LEVEL_IDS, GAME_MODES, EV, type BotLevelId, type PlayerView } from '@truco/shared';
 import { BotPlayer } from '../src/bots/BotPlayer';
 import { HandSimulator } from '../src/bots/simulate';
 import { TrucoMatch } from '../src/engine/TrucoMatch';
@@ -19,7 +19,7 @@ function seatsFor(levels: (BotLevelId | null)[]): SeatPlayer[] {
 }
 
 function viewOf(m: TrucoMatch, seat: number, players: SeatPlayer[]): PlayerView {
-  return projectView(m, seat, { roomId: 'r', mode: players.length === 2 ? 'paulista-1v1' : 'paulista-2v2', players, deadline: null, now: 0 });
+  return projectView(m, seat, { roomId: 'r', mode: GAME_MODES.find((m) => m.players === players.length)!.id, players, deadline: null, now: 0 });
 }
 
 /** Partida inteira só entre robôs, validando que toda ação escolhida é legal. */
@@ -96,9 +96,10 @@ describe('Decisões dos robôs', () => {
     expect(action).toMatchObject({ type: 'play', cardId: 'Kp' });
   });
 
-  it.each(BOT_LEVEL_IDS)('nível %s: partidas completas só com ações legais (2x2 e 1x1)', (level) => {
+  it.each(BOT_LEVEL_IDS)('nível %s: partidas completas só com ações legais (2x2, 3x3 e 1x1)', (level) => {
     for (let seed = 1; seed <= 4; seed++) {
       expect(playBots([level, level, level, level], seed).state.phase).toBe('finished');
+      expect(playBots([level, level, level, level, level, level], seed + 200).state.phase).toBe('finished');
       expect(playBots([level, level], seed + 100).state.phase).toBe('finished');
     }
   });
@@ -138,6 +139,7 @@ async function humanMove(c: TestClient) {
 describe('Partida contra robôs via WebSocket', () => {
   it.each([
     ['paulista-2v2', 4],
+    ['paulista-3v3', 6],
     ['paulista-1v1', 2],
   ] as const)('%s: começa na hora, robôs identificados e partida vai até o fim', async (mode, size) => {
     const { server, url } = await startServer({ rateLimitMultiplier: 100 });
@@ -161,8 +163,11 @@ describe('Partida contra robôs via WebSocket', () => {
       await new Promise((r) => setTimeout(r, 5));
     }
     expect(c.view!.matchResult).not.toBeNull();
-    // Sinais só chegam do parceiro (no 1x1 não há parceiro).
-    for (const s of c.signals) expect(s.fromSeat).toBe((v.mySeat + 2) % 4);
+    // Sinais só chegam de parceiros (no 1x1 não há parceiro).
+    for (const s of c.signals) {
+      expect(s.fromSeat).not.toBe(v.mySeat);
+      expect(v.players[s.fromSeat].team).toBe(v.myTeam);
+    }
     if (size === 2) expect(c.signals).toHaveLength(0);
   }, 30_000);
 

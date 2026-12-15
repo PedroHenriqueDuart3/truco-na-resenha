@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TEAM_NAMES, type PlayerView } from '@truco/shared';
+import { teamLabel, type PlayerView } from '@truco/shared';
 import { playSound } from '../audio/sound';
 import { Modal, SoundToggle } from '../components/common';
 import { MyHand } from '../components/table/MyHand';
@@ -9,7 +9,7 @@ import { PlayerSeat } from '../components/table/PlayerSeat';
 import { TeamDraw } from '../components/table/TeamDraw';
 import { TrickArea, TrickPips, ViraDeck } from '../components/table/TableCenter';
 import { leaveGame, sendAction } from '../net/actions';
-import { betName, isSolo, relPos } from '../lib/seats';
+import { betName, isSolo, isTrio, relPos, teamWord } from '../lib/seats';
 import { useGame } from '../store/useGame';
 
 function Scoreboard({ view }: { view: PlayerView }) {
@@ -82,7 +82,7 @@ export function GameScreen() {
   }
 
   const solo = isSolo(view.players.length);
-  const partnerSeat = solo ? -1 : (view.mySeat + 2) % view.players.length;
+  const trio = isTrio(view.players.length);
   const nextBet = view.legal.truco;
   const showTruco = view.handKind === 'normal' && view.phase !== 'finished';
   const toggle = (p: typeof panel) => {
@@ -98,7 +98,7 @@ export function GameScreen() {
   }
 
   return (
-    <main className={`game phase-${view.phase} kind-${view.handKind}`}>
+    <main className={`game phase-${view.phase} kind-${view.handKind} ${trio ? 'game--trio' : ''}`}>
       <div className="table" aria-label="Mesa">
         <div className="table__rim">
           <div className="table__felt">
@@ -115,7 +115,8 @@ export function GameScreen() {
           player={p}
           pos={relPos(p.seat, view.mySeat, view.players.length)}
           isMe={p.seat === view.mySeat}
-          isPartner={p.seat === partnerSeat}
+          isPartner={p.team === view.myTeam && p.seat !== view.mySeat}
+          compact={trio}
           active={view.awaiting.includes(p.seat)}
           deadline={view.deadline}
           handKey={view.handNumber}
@@ -134,7 +135,7 @@ export function GameScreen() {
 
       <div className="actions">
         {!solo && (
-          <button type="button" className={`icon-btn actions__small ${panel === 'signals' ? 'is-on' : ''}`} aria-label="Sinais para o parceiro" onClick={() => toggle('signals')}>
+          <button type="button" className={`icon-btn actions__small ${panel === 'signals' ? 'is-on' : ''}`} aria-label={trio ? 'Sinais para os parceiros' : 'Sinais para o parceiro'} onClick={() => toggle('signals')}>
             🤫<span>Sinais</span>
           </button>
         )}
@@ -155,8 +156,8 @@ export function GameScreen() {
       </div>
 
       {panel && <div className="popover-backdrop" onClick={() => setPanel(null)} />}
-      {panel === 'signals' && <SignalsPanel onClose={() => setPanel(null)} />}
-      {panel === 'chat' && <ChatPanel teamChat={!solo} onClose={() => setPanel(null)} />}
+      {panel === 'signals' && <SignalsPanel trio={trio} onClose={() => setPanel(null)} />}
+      {panel === 'chat' && <ChatPanel teamChat={!solo} trio={trio} onClose={() => setPanel(null)} />}
       {panel === 'menu' && <GameMenu onClose={() => setPanel(null)} onLeave={() => { setPanel(null); setConfirmLeave(true); }} />}
 
       <TeamDraw key={view.roomId} view={view} />
@@ -167,13 +168,13 @@ export function GameScreen() {
       {view.matchResult && (
         <div className={`match-end team-${view.matchResult.winnerTeam}`}>
           <strong>{view.matchResult.winnerTeam === view.myTeam ? 'VITÓRIA!' : 'DERROTA'}</strong>
-          <span>{view.matchResult.reason === 'abandon' ? 'Partida encerrada por abandono' : solo ? `${view.players.find((p) => p.team === view.matchResult!.winnerTeam)?.nickname ?? ''} fez 12 pontos` : `${TEAM_NAMES[view.matchResult.winnerTeam]} fez 12 pontos`}</span>
+          <span>{view.matchResult.reason === 'abandon' ? 'Partida encerrada por abandono' : solo ? `${view.players.find((p) => p.team === view.matchResult!.winnerTeam)?.nickname ?? ''} fez 12 pontos` : `${teamLabel(view.matchResult.winnerTeam, view.players.length)} fez 12 pontos`}</span>
         </div>
       )}
 
       {confirmLeave && (
         <Modal title="Sair da partida?" onClose={() => setConfirmLeave(false)}>
-          <p>{view.phase === 'finished' ? 'A partida já acabou.' : (solo ? 'Se você sair agora, perde a partida por abandono (W.O.).' : 'Se você sair agora, sua dupla perde a partida por abandono (W.O.).') + (useGame.getState().table ? ' Você volta para o lobby da mesa.' : '')}</p>
+          <p>{view.phase === 'finished' ? 'A partida já acabou.' : (solo ? 'Se você sair agora, perde a partida por abandono (W.O.).' : `Se você sair agora, ${trio ? 'seu' : 'sua'} ${teamWord(view.players.length)} perde a partida por abandono (W.O.).`) + (useGame.getState().table ? ' Você volta para o lobby da mesa.' : '')}</p>
           <div className="modal__actions">
             <button type="button" className="btn btn--ghost" onClick={() => setConfirmLeave(false)}>Continuar jogando</button>
             <button type="button" className="btn btn--red" onClick={() => void leaveGame()}>Sair</button>

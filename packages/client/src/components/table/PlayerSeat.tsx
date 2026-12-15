@@ -9,6 +9,8 @@ interface Props {
   pos: SeatPos;
   isMe: boolean;
   isPartner: boolean;
+  /** Mesa cheia (3x3): a etiqueta do robô mostra só o emoji do nível. */
+  compact?: boolean;
   active: boolean;
   deadline: number | null;
   handKey: number;
@@ -56,17 +58,17 @@ function SeatBubble({ bubble }: { bubble: Bubble }) {
   }
   return (
     <div className={`bubble bubble--${bubble.kind} ${bubble.tone ? `tone-${bubble.tone}` : ''}`} role="status">
-      {bubble.kind === 'team' && <span className="bubble__lock">🔒 dupla</span>}
+      {bubble.kind === 'team' && <span className="bubble__lock">🔒 só o time</span>}
       <span className="bubble__text">{bubble.text}</span>
     </div>
   );
 }
 
-export function PlayerSeat({ player, pos, isMe, isPartner, active, deadline, handKey }: Props) {
+export function PlayerSeat({ player, pos, isMe, isPartner, compact, active, deadline, handKey }: Props) {
   const bubble = useGame((s) => s.bubbles.find((b) => b.seat === player.seat));
   const cardsShown = isMe ? 0 : player.cardsInHand;
   const bot = getBotLevel(player.bot);
-  const role = isPartner ? 'parceiro' : 'adversário';
+  const role = isPartner ? 'parceiro' : compact ? 'rival' : 'adversário';
   return (
     <div className={`seat seat--${pos} team-${player.team} ${active ? 'is-active' : ''} ${player.connected ? '' : 'is-offline'}`}>
       <div className="seat__avatar-wrap">
@@ -88,17 +90,17 @@ export function PlayerSeat({ player, pos, isMe, isPartner, active, deadline, han
       </div>
       <div className="seat__plate">
         <span className="seat__name">{isMe ? 'Você' : player.nickname}</span>
-        <span className="seat__tag">{isMe ? player.nickname : bot ? `${bot.emoji} ${bot.name} · ${role}` : role}</span>
+        <span className="seat__tag">{isMe ? player.nickname : bot ? compact ? `${bot.emoji} ${role}` : `${bot.emoji} ${bot.name} · ${role}` : role}</span>
       </div>
       {cardsShown > 0 && (
-        <div className="seat__cards" key={handKey} aria-label={`${cardsShown} cartas`}>
+        <div className="seat__cards" key={`mao-${handKey}`} aria-label={`${cardsShown} cartas`}>
           {Array.from({ length: cardsShown }, (_, i) => (
             <PlayingCard key={i} card={null} size="xs" className="seat__card" style={{ ['--i' as string]: i, ['--n' as string]: cardsShown }} />
           ))}
         </div>
       )}
       {!player.connected && <span className="seat__status">reconectando…</span>}
-      {bubble && <SeatBubble key={bubble.id} bubble={bubble} />}
+      {bubble && <SeatBubble key={`fala-${bubble.id}`} bubble={bubble} />}
     </div>
   );
 }

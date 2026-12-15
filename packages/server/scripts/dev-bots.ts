@@ -7,14 +7,16 @@
  *
  * Uso:  npm run bots -- 3              (3 robôs em http://localhost:3001)
  *       npm run bots -- 3 http://192.168.0.10:3001
+ *       npm run bots -- 5 http://localhost:3001 paulista-3v3
  */
 import { io } from 'socket.io-client';
 import { EV, type Ack, type HelloResponse, type PlayerView } from '@truco/shared';
 
-const count = Math.max(1, Math.min(3, Number(process.argv[2] ?? 3)));
+const count = Math.max(1, Math.min(5, Number(process.argv[2] ?? 3)));
 const url = process.argv[3] ?? 'http://localhost:3001';
-const NAMES = ['Robô Tião', 'Robô Zefa', 'Robô Nico'];
-const AVATARS = ['🐔', '🦜', '🐶'];
+const mode = process.argv[4] ?? 'paulista-2v2';
+const NAMES = ['Robô Tião', 'Robô Zefa', 'Robô Nico', 'Robô Juca', 'Robô Bia'];
+const AVATARS = ['🐔', '🦜', '🐶', '🦊', '🐸'];
 
 function bot(i: number) {
   const socket = io(url, { transports: ['websocket'] });
@@ -32,7 +34,7 @@ function bot(i: number) {
     console.log(`[${name}] conectado (${hello.data.resumed ? 'sessão retomada' : 'nova sessão'})`);
     if (hello.data.roomId) return;
     await ask(EV.setProfile, { nickname: name, avatar: AVATARS[i] });
-    await ask(EV.queueJoin, { mode: 'paulista-2v2' });
+    await ask(EV.queueJoin, { mode });
     console.log(`[${name}] na fila`);
   });
 
@@ -45,7 +47,7 @@ function bot(i: number) {
         console.log(`[${name}] fim de partida — placar ${v.matchResult.finalScore.join(' x ')}. Voltando para a fila em 5s.`);
         setTimeout(async () => {
           await ask(EV.leave);
-          await ask(EV.queueJoin, { mode: 'paulista-2v2' });
+          await ask(EV.queueJoin, { mode });
         }, 5000);
       }
       return;

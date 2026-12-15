@@ -3,12 +3,12 @@ import { PUBLIC_MESSAGES, SIGNALS, TEAM_MESSAGES } from '@truco/shared';
 import { sendChat, sendSignal } from '../../net/actions';
 
 /** Painel de sinais privados (só o parceiro recebe). */
-export function SignalsPanel({ onClose }: { onClose: () => void }) {
+export function SignalsPanel({ onClose, trio = false }: { onClose: () => void; trio?: boolean }) {
   return (
-    <div className="popover popover--signals panel" role="dialog" aria-label="Sinais para o parceiro">
+    <div className="popover popover--signals panel" role="dialog" aria-label={trio ? 'Sinais para os parceiros' : 'Sinais para o parceiro'}>
       <header className="popover__head">
         <strong>🤫 Sinais</strong>
-        <small>Só o seu parceiro vê</small>
+        <small>{trio ? 'Só os seus parceiros veem' : 'Só o seu parceiro vê'}</small>
       </header>
       <div className="signals__grid">
         {SIGNALS.map((s) => (
@@ -32,7 +32,7 @@ export function SignalsPanel({ onClose }: { onClose: () => void }) {
 }
 
 /** Falas predefinidas: para a mesa toda ou só para a dupla. */
-export function ChatPanel({ onClose, teamChat = true }: { onClose: () => void; teamChat?: boolean }) {
+export function ChatPanel({ onClose, teamChat = true, trio = false }: { onClose: () => void; teamChat?: boolean; trio?: boolean }) {
   const [tab, setTab] = useState<'public' | 'team'>('public');
   const list = tab === 'public' || !teamChat ? PUBLIC_MESSAGES : TEAM_MESSAGES;
   return (
@@ -43,7 +43,7 @@ export function ChatPanel({ onClose, teamChat = true }: { onClose: () => void; t
         </button>
         {teamChat && (
           <button type="button" role="tab" aria-selected={tab === 'team'} className={tab === 'team' ? 'is-active' : ''} onClick={() => setTab('team')}>
-            🔒 Dupla
+            🔒 {trio ? 'Trio' : 'Dupla'}
           </button>
         )}
       </div>

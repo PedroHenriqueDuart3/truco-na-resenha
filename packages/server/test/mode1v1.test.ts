@@ -56,7 +56,7 @@ describe('Modo 1x1 — motor', () => {
     expect(m.state.phase).toBe('maoDeOnzeDecision');
     expect(m.awaitingSeats()).toEqual([0]);
     const v = projectView(m, 0, { roomId: 'r', mode: 'paulista-1v1', players: [], deadline: null, now: 0 });
-    expect(v.partnerHand).toBeNull();
+    expect(v.partnerHands).toBeNull();
     expect(v.legal.maoDeOnze).toBe(true);
   });
 

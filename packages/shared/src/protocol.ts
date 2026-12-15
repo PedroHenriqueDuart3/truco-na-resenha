@@ -179,8 +179,8 @@ export interface PlayerView {
   awaiting: Seat[];
   deadline: number | null;
   myHand: HandCard[];
-  /** Cartas do parceiro — só durante a decisão da mão de onze, e só para a dupla com 11. */
-  partnerHand: Card[] | null;
+  /** Cartas dos parceiros (um no 2x2, dois no 3x3) — só durante a decisão da mão de onze, e só para o time com 11. */
+  partnerHands: { seat: Seat; cards: Card[] }[] | null;
   table: TablePlay[];
   tricks: TrickSummary[];
   /** Vaza recém-terminada (fase trickEnd). */

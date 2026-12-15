@@ -84,4 +84,8 @@ export function getQuickMessage(scope: 'public' | 'team', id: unknown): QuickMes
   return list.find((m) => m.id === id);
 }
 
-export const TEAM_NAMES = ['Dupla Azul', 'Dupla Vermelha'] as const;
+/** "Dupla Azul" no 2x2, "Trio Azul" no 3x3. */
+export function teamLabel(team: 0 | 1, players: number): string {
+  if (team === 0) return players > 4 ? 'Trio Azul' : 'Dupla Azul';
+  return players > 4 ? 'Trio Vermelho' : 'Dupla Vermelha';
+}

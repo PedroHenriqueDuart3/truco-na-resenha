@@ -4,6 +4,7 @@ Truco Paulista online, multijogador em tempo real, feito primeiro para o celular
 Sem cadastro e sem login: você escolhe um apelido e um avatar e entra na fila.
 
 - **2x2 (duplas):** quando quatro pessoas estão na fila, o servidor abre uma mesa, sorteia as duplas e quem começa.
+- **3x3 (trios):** igual ao 2x2, com seis pessoas e dois trios sorteados.
 - **1x1 (mano a mano):** duas pessoas na fila 1x1 já formam uma mesa.
 - **Contra robôs:** a partida começa na hora, com 7 níveis de dificuldade (Bronze, Ouro, Platina,
   Diamante, Mestre, Elite e Desafiante). Os robôs aparecem sempre com 🤖 e nunca entram na fila online.
@@ -150,7 +151,7 @@ defina `VITE_SERVER_URL` no build e `CLIENT_ORIGIN` no servidor.
 
 ### Quem consegue entrar na minha partida?
 
-- **Jogar online** é uma fila pública: qualquer pessoa no site pode ser sorteada para a sua mesa.
+- **Jogar online** é uma fila pública por modalidade: qualquer pessoa no site pode ser sorteada para a sua mesa.
 - **Mesa privada** só aceita quem tem o link **e** a senha de 6 dígitos. É a opção para jogar com amigos.
 - Uma partida em andamento não aceita gente nova em nenhum dos dois modos.
 
@@ -196,6 +197,7 @@ Para testar sozinho, abra o link em outra aba.
 ```bash
 npm run bots -- 3                              # 3 robôs em http://localhost:3001
 npm run bots -- 2 http://192.168.0.10:3001     # 2 robôs, você e mais uma pessoa
+npm run bots -- 5 http://localhost:3001 paulista-3v3   # completa uma mesa 3x3
 ```
 
 Os robôs são uma **ferramenta de desenvolvimento** que roda fora do servidor.
@@ -218,6 +220,7 @@ npm run typecheck   # checagem de tipos dos 3 pacotes
 | Multiplayer | `packages/server/test/multiplayer.test.ts` | Servidor real com **4 clientes Socket.IO** (detalhes abaixo) |
 | Robôs | `packages/server/test/bots.test.ts` | Decisões, legalidade em todos os níveis, força relativa e partida completa via WebSocket |
 | Sorteio | `packages/server/test/draw.test.ts` | Todas as divisões de times com a mesma chance; ninguém escolhe nem troca de time |
+| 3x3 | `packages/server/test/mode3v3.test.ts` | Motor, mão de onze com dois parceiros, privacidade, fila de seis e mesa privada |
 | 1x1 | `packages/server/test/mode1v1.test.ts` | Motor e multiplayer do mano a mano |
 | Mesas privadas | `packages/server/test/tables.test.ts` | Senha (força e distribuição), regras do lobby, convite, bloqueio, partida e volta ao lobby |
 | IP do cliente | `packages/server/test/clientIp.test.ts` | IP real atrás de proxy e limite de conexões que não pode ser burlado |
@@ -226,7 +229,7 @@ npm run typecheck   # checagem de tipos dos 3 pacotes
 A suíte multiplayer joga partidas completas e verifica:
 
 - **Privacidade:** nenhum cliente recebe cartas de outro jogador.
-- **Sinais e falas:** sinais vão só para o parceiro; falas de dupla não chegam aos adversários.
+- **Sinais e falas:** sinais vão só para os parceiros; falas de time não chegam aos adversários.
 - **Proteções:** limite de taxa, ações inválidas, ações duplicadas e ações simultâneas.
 - **Conexão:** reconexão, troca de aba, tempo esgotado, W.O. por abandono e restauração após reinício do servidor.
 

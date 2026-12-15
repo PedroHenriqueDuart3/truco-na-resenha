@@ -64,7 +64,7 @@ o cliente tocar sons/animações sem reprocessar eventos antigos.
 
 Os robôs rodam **no servidor**, dentro da `GameRoom`, e decidem a partir da mesma `PlayerView`
 que um humano naquele lugar receberia. Por isso não há como "trapacear": a mão dos adversários e
-a do parceiro nunca chegam ao robô, exceto as cartas do parceiro na mão de onze, que a regra mostra
+a do parceiro nunca chegam ao robô, exceto as cartas dos parceiros na mão de onze, que a regra mostra
 a qualquer jogador.
 
 - **Decisão.** O robô sorteia as cartas desconhecidas e simula o resto da mão centenas de vezes. Isso

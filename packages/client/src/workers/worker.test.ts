@@ -53,6 +53,9 @@ describe('Posições na mesa', () => {
     expect(relPos(3, 2)).toBe('right');
     expect(relPos(0, 2)).toBe('top');
     expect(relPos(1, 2)).toBe('left');
+    // 3x3: adversários e parceiros intercalados, parceiros nos cantos de cima.
+    expect([0, 1, 2, 3, 4, 5].map((s) => relPos(s, 0, 6))).toEqual(['bottom', 'right', 'topright', 'top', 'topleft', 'left']);
+    expect(relPos(1, 5, 6)).toBe('topright');
     // 1x1: o adversário fica sempre à frente.
     expect(relPos(1, 0, 2)).toBe('top');
     expect(relPos(0, 1, 2)).toBe('top');

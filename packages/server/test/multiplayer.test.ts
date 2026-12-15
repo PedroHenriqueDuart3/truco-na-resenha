@@ -25,8 +25,8 @@ async function setup(timings = {}, rateLimitMultiplier = 1) {
 
 /** Remove da visão as áreas onde cartas de outros podem aparecer legitimamente. */
 function privateCardIds(v: PlayerView): string {
-  const { table, lastTrick, events, partnerHand, matchResult, ...rest } = v;
-  void table; void lastTrick; void events; void partnerHand; void matchResult;
+  const { table, lastTrick, events, partnerHands, matchResult, ...rest } = v;
+  void table; void lastTrick; void events; void partnerHands; void matchResult;
   return JSON.stringify(rest);
 }
 
@@ -73,7 +73,7 @@ describe('Matchmaking via WebSocket', () => {
     expect(await c.emit(EV.setProfile, { nickname: 'p0rra', avatar: '🤠' })).toMatchObject({ ok: false, code: 'INVALID_NICKNAME' });
     expect(await c.emit(EV.setProfile, { nickname: 'Pedro', avatar: '💩' })).toMatchObject({ ok: false, code: 'INVALID_AVATAR' });
     expect(await c.emit(EV.setProfile, { nickname: 'Pedro', avatar: '🦊' })).toMatchObject({ ok: true });
-    expect(await c.emit(EV.queueJoin, { mode: 'paulista-3v3' })).toMatchObject({ ok: false, code: 'INVALID_MODE' });
+    expect(await c.emit(EV.queueJoin, { mode: 'paulista-4v4' })).toMatchObject({ ok: false, code: 'INVALID_MODE' });
   });
 });
 

@@ -14,6 +14,8 @@ export interface AnalysisRequest {
   seen: Card[];
   /** Quantas cartas cada adversário ainda tem. */
   opponentCards: number;
+  /** Quantos adversários há na mesa (padrão: 2). */
+  opponents?: number;
   samples?: number;
   /** Semente opcional (testes). */
   seed?: number;
@@ -54,14 +56,14 @@ export function analyzeHand(req: AnalysisRequest): AnalysisResult {
   const pool = createDeck().filter((c) => !known.has(c.id)).map((c) => cardPower(c, vira));
   const myPowers = hand.map((c) => cardPower(c, vira));
   const wins = new Array(hand.length).fill(0);
-  const draw = Math.min(pool.length, Math.max(0, opponentCards) * 2);
+  const draw = Math.min(pool.length, Math.max(0, opponentCards) * (req.opponents ?? 2));
 
   if (draw === 0) {
     myPowers.forEach((_, i) => (wins[i] = samples));
   } else {
     const buf = pool.slice();
     for (let s = 0; s < samples; s++) {
-      // Sorteia parcialmente (Fisher–Yates) as cartas dos dois adversários.
+      // Sorteia parcialmente (Fisher–Yates) as cartas dos adversários.
       let best = -1;
       for (let i = 0; i < draw; i++) {
         const j = i + Math.floor(random() * (buf.length - i));

@@ -196,7 +196,7 @@ export class TrucoMatch {
     if (r.bet) return fail('BET_PENDING', 'Já existe um pedido em andamento.');
     if (r.turn !== seat) return fail('NOT_YOUR_TURN', 'Só se pede truco na sua vez.');
     if (r.kind !== 'normal') return fail('NOT_ALLOWED', 'Não se pede truco na mão de onze nem na mão de ferro.');
-    if (legal.truco === null) return fail('NOT_ALLOWED', 'Sua dupla não pode aumentar agora.');
+    if (legal.truco === null) return fail('NOT_ALLOWED', 'Seu time não pode aumentar agora.');
 
     const team = teamOf(seat);
     r.bet = { value: legal.truco, previousValue: r.value, requesterSeat: seat, requesterTeam: team };
@@ -211,7 +211,7 @@ export class TrucoMatch {
     const { rules } = this.state;
     if (this.state.phase !== 'playing' || !r.bet) return fail('INVALID_ACTION', 'Não há pedido para responder.');
     const team = teamOf(seat);
-    if (team === r.bet.requesterTeam) return fail('NOT_ALLOWED', 'Sua dupla fez o pedido; aguarde a resposta.');
+    if (team === r.bet.requesterTeam) return fail('NOT_ALLOWED', 'Seu time fez o pedido; aguarde a resposta.');
     const bet = r.bet;
 
     if (response === 'accept') {
@@ -245,7 +245,7 @@ export class TrucoMatch {
     const r = this.round;
     if (this.state.phase !== 'maoDeOnzeDecision') return fail('INVALID_ACTION', 'Não há decisão de mão de onze.');
     const team = teamOf(seat);
-    if (team !== r.onzeTeam) return fail('NOT_ALLOWED', 'Só a dupla com 11 pontos decide.');
+    if (team !== r.onzeTeam) return fail('NOT_ALLOWED', 'Só o time com 11 pontos decide.');
     if (decision !== 'play' && decision !== 'run') return fail('INVALID_ACTION', 'Decisão inválida.');
     this.emit({ type: 'onzeDecision', seat, team, decision });
     if (decision === 'play') {
