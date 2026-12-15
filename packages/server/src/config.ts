@@ -3,6 +3,7 @@
  */
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import type { ClientIpOptions } from './security/clientIp';
 
 for (const candidate of ['.env', '../../.env']) {
   const path = resolve(process.cwd(), candidate);
@@ -47,6 +48,8 @@ export interface ServerConfig {
   snapshotFile: string | null;
   redisUrl: string | null;
   maxConnectionsPerIp: number;
+  /** Como descobrir o IP real do cliente atrás de um proxy. */
+  clientIp: ClientIpOptions;
   /** Multiplicador dos limites de taxa (1 = padrão). */
   rateLimitMultiplier: number;
   timings: Timings;
@@ -63,6 +66,10 @@ export function loadConfig(): ServerConfig {
     snapshotFile: process.env.SNAPSHOT_FILE === 'off' ? null : resolve(process.cwd(), process.env.SNAPSHOT_FILE || 'data/snapshot.json'),
     redisUrl: process.env.REDIS_URL?.trim() || null,
     maxConnectionsPerIp: num('MAX_CONNECTIONS_PER_IP', 16),
+    clientIp: {
+      ipHeader: process.env.CLIENT_IP_HEADER?.trim().toLowerCase() || null,
+      trustProxy: Math.max(0, Math.trunc(num('TRUST_PROXY', 0))),
+    },
     rateLimitMultiplier: num('RATE_LIMIT_MULTIPLIER', 1),
     timings: {
       trickEndMs: num('TRICK_END_MS', 1700),

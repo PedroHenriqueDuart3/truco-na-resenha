@@ -19,6 +19,7 @@ import {
 } from '@truco/shared';
 import type { Matchmaker } from '../matchmaking/Matchmaker';
 import type { RoomManager } from '../rooms/RoomManager';
+import { clientIp, type ClientIpOptions } from '../security/clientIp';
 import { RateLimiter, type RateCategory } from '../security/RateLimiter';
 import { parseAction, parseBotsStart, parseChat, parseHello, parseMode, parseProfile, parseSeat, parseSignal, parseTableBot, parseTableId, parseTableJoin } from '../security/validate';
 import { GameRoom } from '../rooms/GameRoom';
@@ -41,6 +42,7 @@ export interface GatewayDeps {
   rooms: RoomManager;
   tables: PrivateTableManager;
   maxConnectionsPerIp: number;
+  clientIp: ClientIpOptions;
   rateLimitMultiplier: number;
   markDirty: () => void;
   log: (msg: string) => void;
@@ -145,7 +147,7 @@ export function attachGateway(deps: GatewayDeps) {
   const statsTimer = setInterval(() => io.emit(EV.stats, stats()), 4_000);
 
   io.on('connection', (socket: Socket) => {
-    const ip = (socket.handshake.headers['x-forwarded-for'] as string | undefined)?.split(',')[0].trim() || socket.handshake.address;
+    const ip = clientIp(socket.handshake.headers, socket.handshake.address, deps.clientIp);
     const count = (connectionsPerIp.get(ip) ?? 0) + 1;
     if (count > deps.maxConnectionsPerIp) {
       socket.emit(EV.error, err('RATE_LIMITED', 'Conexões demais a partir deste endereço.'));
