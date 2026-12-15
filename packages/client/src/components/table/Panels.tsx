@@ -32,18 +32,20 @@ export function SignalsPanel({ onClose }: { onClose: () => void }) {
 }
 
 /** Falas predefinidas: para a mesa toda ou só para a dupla. */
-export function ChatPanel({ onClose }: { onClose: () => void }) {
+export function ChatPanel({ onClose, teamChat = true }: { onClose: () => void; teamChat?: boolean }) {
   const [tab, setTab] = useState<'public' | 'team'>('public');
-  const list = tab === 'public' ? PUBLIC_MESSAGES : TEAM_MESSAGES;
+  const list = tab === 'public' || !teamChat ? PUBLIC_MESSAGES : TEAM_MESSAGES;
   return (
     <div className="popover popover--chat panel" role="dialog" aria-label="Falas">
       <div className="chat__tabs" role="tablist">
         <button type="button" role="tab" aria-selected={tab === 'public'} className={tab === 'public' ? 'is-active' : ''} onClick={() => setTab('public')}>
           📢 Mesa
         </button>
-        <button type="button" role="tab" aria-selected={tab === 'team'} className={tab === 'team' ? 'is-active' : ''} onClick={() => setTab('team')}>
-          🔒 Dupla
-        </button>
+        {teamChat && (
+          <button type="button" role="tab" aria-selected={tab === 'team'} className={tab === 'team' ? 'is-active' : ''} onClick={() => setTab('team')}>
+            🔒 Dupla
+          </button>
+        )}
       </div>
       <div className="chat__list">
         {list.map((m) => (

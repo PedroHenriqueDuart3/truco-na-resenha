@@ -8,17 +8,18 @@ import { ChatPanel, SignalsPanel } from '../components/table/Panels';
 import { PlayerSeat } from '../components/table/PlayerSeat';
 import { TrickArea, TrickPips, ViraDeck } from '../components/table/TableCenter';
 import { leaveGame, sendAction } from '../net/actions';
-import { betName, relPos } from '../lib/seats';
+import { betName, isSolo, relPos } from '../lib/seats';
 import { useGame } from '../store/useGame';
 
 function Scoreboard({ view }: { view: PlayerView }) {
   const order = [view.myTeam, view.myTeam === 0 ? 1 : 0] as const;
+  const solo = isSolo(view.players.length);
   return (
     <div className="score panel" aria-label="Placar">
       {order.map((team) => (
         <div key={team} className={`score__row team-${team}`}>
           <span className="score__dot" />
-          <span className="score__name">{team === view.myTeam ? 'Nós' : 'Eles'}</span>
+          <span className="score__name">{team === view.myTeam ? (solo ? 'Você' : 'Nós') : solo ? 'Rival' : 'Eles'}</span>
           <strong className="score__pts" key={view.score[team]}>
             {view.score[team]}
           </strong>
@@ -79,7 +80,8 @@ export function GameScreen() {
     );
   }
 
-  const partnerSeat = (view.mySeat + 2) % view.players.length;
+  const solo = isSolo(view.players.length);
+  const partnerSeat = solo ? -1 : (view.mySeat + 2) % view.players.length;
   const nextBet = view.legal.truco;
   const showTruco = view.handKind === 'normal' && view.phase !== 'finished';
   const toggle = (p: typeof panel) => {
@@ -130,9 +132,11 @@ export function GameScreen() {
       <MyHand view={view} />
 
       <div className="actions">
-        <button type="button" className={`icon-btn actions__small ${panel === 'signals' ? 'is-on' : ''}`} aria-label="Sinais para o parceiro" onClick={() => toggle('signals')}>
-          🤫<span>Sinais</span>
-        </button>
+        {!solo && (
+          <button type="button" className={`icon-btn actions__small ${panel === 'signals' ? 'is-on' : ''}`} aria-label="Sinais para o parceiro" onClick={() => toggle('signals')}>
+            🤫<span>Sinais</span>
+          </button>
+        )}
         <button type="button" className={`icon-btn actions__small ${panel === 'chat' ? 'is-on' : ''}`} aria-label="Falas" onClick={() => toggle('chat')}>
           💬<span>Falas</span>
         </button>
@@ -151,7 +155,7 @@ export function GameScreen() {
 
       {panel && <div className="popover-backdrop" onClick={() => setPanel(null)} />}
       {panel === 'signals' && <SignalsPanel onClose={() => setPanel(null)} />}
-      {panel === 'chat' && <ChatPanel onClose={() => setPanel(null)} />}
+      {panel === 'chat' && <ChatPanel teamChat={!solo} onClose={() => setPanel(null)} />}
       {panel === 'menu' && <GameMenu onClose={() => setPanel(null)} onLeave={() => { setPanel(null); setConfirmLeave(true); }} />}
 
       <BetOverlay view={view} />
@@ -161,13 +165,13 @@ export function GameScreen() {
       {view.matchResult && (
         <div className={`match-end team-${view.matchResult.winnerTeam}`}>
           <strong>{view.matchResult.winnerTeam === view.myTeam ? 'VITÓRIA!' : 'DERROTA'}</strong>
-          <span>{view.matchResult.reason === 'abandon' ? 'Partida encerrada por abandono' : `${TEAM_NAMES[view.matchResult.winnerTeam]} fez 12 pontos`}</span>
+          <span>{view.matchResult.reason === 'abandon' ? 'Partida encerrada por abandono' : solo ? `${view.players.find((p) => p.team === view.matchResult!.winnerTeam)?.nickname ?? ''} fez 12 pontos` : `${TEAM_NAMES[view.matchResult.winnerTeam]} fez 12 pontos`}</span>
         </div>
       )}
 
       {confirmLeave && (
         <Modal title="Sair da partida?" onClose={() => setConfirmLeave(false)}>
-          <p>{view.phase === 'finished' ? 'A partida já acabou.' : 'Se você sair agora, sua dupla perde a partida por abandono (W.O.).'}</p>
+          <p>{view.phase === 'finished' ? 'A partida já acabou.' : solo ? 'Se você sair agora, perde a partida por abandono (W.O.).' : 'Se você sair agora, sua dupla perde a partida por abandono (W.O.).'}</p>
           <div className="modal__actions">
             <button type="button" className="btn btn--ghost" onClick={() => setConfirmLeave(false)}>Continuar jogando</button>
             <button type="button" className="btn btn--red" onClick={() => void leaveGame()}>Sair</button>

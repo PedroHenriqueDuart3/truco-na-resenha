@@ -47,11 +47,11 @@ export function BetOverlay({ view }: { view: PlayerView }) {
               </button>
             )}
           </div>
-          <p className="bet__hint">Correr entrega {valueLabel(bet.previousValue)} para {usOrThem(bet.requesterTeam, view.myTeam).toLowerCase()}. Seu parceiro também pode responder.</p>
+          <p className="bet__hint">Correr entrega {valueLabel(bet.previousValue)} para {usOrThem(bet.requesterTeam, view.myTeam).toLowerCase()}.{view.players.length > 2 && ' Seu parceiro também pode responder.'}</p>
         </>
       ) : (
         <p className="bet__wait">
-          <span className="spinner" /> {mine ? 'Aguardando a resposta dos adversários…' : 'Aguardando a resposta…'}
+          <span className="spinner" /> {mine ? (view.players.length > 2 ? 'Aguardando a resposta dos adversários…' : 'Aguardando a resposta do adversário…') : 'Aguardando a resposta…'}
         </p>
       )}
     </div>
@@ -68,7 +68,7 @@ export function OnzeOverlay({ view }: { view: PlayerView }) {
       <div className="bet__stamp">MÃO DE ONZE</div>
       {ours ? (
         <>
-          <p className="bet__who">Vocês têm 11 pontos. Olhem as cartas do parceiro e decidam:</p>
+          <p className="bet__who">{view.players.length > 2 ? 'Vocês têm 11 pontos. Olhem as cartas do parceiro e decidam:' : 'Você tem 11 pontos. Olhe suas cartas e decida:'}</p>
           {view.partnerHand && (
             <div className="onze__partner">
               <span>Cartas do parceiro</span>
@@ -91,7 +91,7 @@ export function OnzeOverlay({ view }: { view: PlayerView }) {
         </>
       ) : (
         <p className="bet__wait">
-          <span className="spinner" /> Os adversários estão decidindo se jogam a mão de onze…
+          <span className="spinner" /> {view.players.length > 2 ? 'Os adversários estão decidindo' : 'O adversário está decidindo'} se joga{view.players.length > 2 ? 'm' : ''} a mão de onze…
         </p>
       )}
     </div>
