@@ -1,0 +1,18 @@
+{
+  "name": "Truco na Resenha",
+  "short_name": "Truco",
+  "description": "Truco Paulista online em duplas. Grátis, sem cadastro e sem apostas.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#170f0a",
+  "theme_color": "#0d3b2a",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
