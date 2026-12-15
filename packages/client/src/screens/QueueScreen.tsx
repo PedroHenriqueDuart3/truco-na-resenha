@@ -1,0 +1,63 @@
+import { getMode, makeCard } from '@truco/shared';
+import { CardBack, CardFace } from '../components/cards/CardFace';
+import { leaveQueue } from '../net/actions';
+import { useGame } from '../store/useGame';
+
+const FLIP = [makeCard('4', 'paus'), makeCard('7', 'copas'), makeCard('A', 'espadas'), makeCard('7', 'ouros')];
+
+export function QueueScreen() {
+  const queue = useGame((s) => s.queue);
+  const mode = useGame((s) => s.mode);
+  const found = useGame((s) => s.matchFoundAt);
+  const profile = useGame((s) => s.profile);
+  const info = getMode(mode);
+  const needed = queue?.needed ?? info?.players ?? 4;
+  const waiting = Math.min(queue?.waiting ?? 1, needed);
+
+  return (
+    <main className={`queue ${found ? 'is-found' : ''}`}>
+      <div className="queue__shuffle" aria-hidden="true">
+        {FLIP.map((c, i) => (
+          <div key={c.id} className="queue__card" style={{ ['--i' as string]: i }}>
+            <div className="queue__card-inner">
+              <div className="queue__card-back">
+                <CardBack />
+              </div>
+              <div className="queue__card-front">
+                <CardFace card={c} />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {found ? (
+        <div className="queue__found">
+          <h1>Partida encontrada!</h1>
+          <p>Sorteando as duplas e embaralhando…</p>
+        </div>
+      ) : (
+        <div className="queue__info">
+          <h1>
+            Procurando jogadores<span className="dots" />
+          </h1>
+          <p className="queue__mode">{info?.name}</p>
+          <div className="queue__seats" aria-label={`${waiting} de ${needed} jogadores`}>
+            {Array.from({ length: needed }, (_, i) => (
+              <div key={i} className={`queue__seat ${i < waiting ? 'is-filled' : ''}`}>
+                {i === 0 ? profile.avatar : i < waiting ? '🙂' : '?'}
+              </div>
+            ))}
+          </div>
+          <p className="queue__count">
+            <strong>{waiting}</strong> de {needed} na mesa
+          </p>
+          <p className="queue__tip">As duplas são sorteadas quando a mesa enche. Chame os amigos para entrar na mesma modalidade!</p>
+          <button type="button" className="btn btn--ghost" onClick={() => void leaveQueue()}>
+            Cancelar busca
+          </button>
+        </div>
+      )}
+    </main>
+  );
+}

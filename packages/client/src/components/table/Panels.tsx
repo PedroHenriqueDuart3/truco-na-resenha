@@ -1,0 +1,65 @@
+import { useState } from 'react';
+import { PUBLIC_MESSAGES, SIGNALS, TEAM_MESSAGES } from '@truco/shared';
+import { sendChat, sendSignal } from '../../net/actions';
+
+/** Painel de sinais privados (só o parceiro recebe). */
+export function SignalsPanel({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="popover popover--signals panel" role="dialog" aria-label="Sinais para o parceiro">
+      <header className="popover__head">
+        <strong>🤫 Sinais</strong>
+        <small>Só o seu parceiro vê</small>
+      </header>
+      <div className="signals__grid">
+        {SIGNALS.map((s) => (
+          <button
+            type="button"
+            key={s.id}
+            className="signals__item"
+            onClick={() => {
+              void sendSignal(s.id);
+              onClose();
+            }}
+          >
+            <span className="signals__emoji">{s.emoji}</span>
+            <span className="signals__name">{s.gesture}</span>
+            <span className="signals__meaning">{s.meaning}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Falas predefinidas: para a mesa toda ou só para a dupla. */
+export function ChatPanel({ onClose }: { onClose: () => void }) {
+  const [tab, setTab] = useState<'public' | 'team'>('public');
+  const list = tab === 'public' ? PUBLIC_MESSAGES : TEAM_MESSAGES;
+  return (
+    <div className="popover popover--chat panel" role="dialog" aria-label="Falas">
+      <div className="chat__tabs" role="tablist">
+        <button type="button" role="tab" aria-selected={tab === 'public'} className={tab === 'public' ? 'is-active' : ''} onClick={() => setTab('public')}>
+          📢 Mesa
+        </button>
+        <button type="button" role="tab" aria-selected={tab === 'team'} className={tab === 'team' ? 'is-active' : ''} onClick={() => setTab('team')}>
+          🔒 Dupla
+        </button>
+      </div>
+      <div className="chat__list">
+        {list.map((m) => (
+          <button
+            type="button"
+            key={m.id}
+            className={`chat__item ${m.tone ? `tone-${m.tone}` : ''}`}
+            onClick={() => {
+              void sendChat(tab, m.id);
+              onClose();
+            }}
+          >
+            {m.text}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,324 @@
+/* ==========================================================
+   Truco na Resenha — identidade visual
+   Mesa de boteco à noite: feltro verde, madeira, luz quente.
+   ========================================================== */
+:root {
+  --felt-hi: #2a8a57;
+  --felt: #146b40;
+  --felt-lo: #0b4529;
+  --felt-edge: #072e1b;
+  --wood-hi: #a8703a;
+  --wood: #7a4b22;
+  --wood-lo: #4a2a10;
+  --room: #170f0a;
+  --room-2: #24170e;
+  --lamp: rgba(255, 196, 110, 0.22);
+
+  --cream: #fbf5e6;
+  --cream-2: #efe5cc;
+  --ink: #1f1a14;
+  --card-red: #c62f2f;
+  --card-black: #1f1d1a;
+
+  --gold: #f4b53f;
+  --gold-hi: #ffd476;
+  --gold-lo: #b9801b;
+
+  --team-0: #3b8cff;
+  --team-0-lo: #1d4f9e;
+  --team-1: #ff5a4f;
+  --team-1-lo: #a3261e;
+
+  --text: #fff6e6;
+  --text-dim: rgba(255, 246, 230, 0.68);
+  --glass: rgba(18, 12, 8, 0.62);
+  --glass-line: rgba(255, 230, 190, 0.16);
+
+  --radius: 16px;
+  --shadow-1: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-2: 0 10px 30px rgba(0, 0, 0, 0.45);
+
+  --font-display: 'Baloo 2', 'Trebuchet MS', system-ui, sans-serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--room);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+}
+
+input {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold-hi);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.05;
+  margin: 0;
+}
+
+/* ---------- Ambiente (sala) ---------- */
+.room-bg {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 0%, var(--lamp), transparent 70%),
+    radial-gradient(ellipse 120% 90% at 50% 110%, rgba(0, 0, 0, 0.6), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 64px),
+    linear-gradient(180deg, var(--room-2), var(--room));
+}
+
+/* ---------- Botões ---------- */
+.btn {
+  --bg: var(--gold);
+  --bg-lo: var(--gold-lo);
+  --fg: #3a2205;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  min-height: 48px;
+  padding: 0.55em 1.3em;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.1rem;
+  letter-spacing: 0.02em;
+  color: var(--fg);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 80%, white), var(--bg));
+  box-shadow:
+    0 4px 0 var(--bg-lo),
+    0 8px 18px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 var(--bg-lo),
+    0 3px 8px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.btn:disabled {
+  filter: grayscale(0.85) brightness(0.7);
+}
+
+.btn--green {
+  --bg: #3fbf6f;
+  --bg-lo: #1e7a41;
+  --fg: #072a14;
+}
+.btn--red {
+  --bg: #ff6a5c;
+  --bg-lo: #a3261e;
+  --fg: #3b0905;
+}
+.btn--blue {
+  --bg: #5aa2ff;
+  --bg-lo: #1d4f9e;
+  --fg: #061a3b;
+}
+.btn--ghost {
+  --fg: var(--text);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1.5px var(--glass-line);
+}
+.btn--ghost:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 0 0 1.5px var(--glass-line);
+}
+.btn--big {
+  min-height: 60px;
+  font-size: 1.45rem;
+  padding: 0.5em 1.8em;
+}
+.btn--small {
+  min-height: 38px;
+  font-size: 0.95rem;
+  padding: 0.35em 0.9em;
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1.5px var(--glass-line), var(--shadow-1);
+  backdrop-filter: blur(6px);
+}
+
+.panel {
+  background: var(--glass);
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px var(--glass-line), var(--shadow-2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.team-0 {
+  --team: var(--team-0);
+  --team-lo: var(--team-0-lo);
+}
+.team-1 {
+  --team: var(--team-1);
+  --team-lo: var(--team-1-lo);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Avisos (toasts) ---------- */
+.toasts {
+  position: fixed;
+  left: 50%;
+  top: calc(26% + var(--safe-top));
+  transform: translateX(-50%);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+  width: min(92vw, 420px);
+}
+.toast {
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-align: center;
+  background: rgba(20, 14, 10, 0.92);
+  box-shadow: inset 0 0 0 1px var(--glass-line), var(--shadow-2);
+  animation: toast-in 0.25s ease-out;
+}
+.toast--error {
+  box-shadow: inset 0 0 0 1.5px rgba(255, 106, 92, 0.7), var(--shadow-2);
+}
+.toast--success {
+  box-shadow: inset 0 0 0 1.5px rgba(63, 191, 111, 0.7), var(--shadow-2);
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+  }
+}
+
+/* ---------- Modal ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(0, 0, 0, 0.55);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  animation: fade-in 0.2s ease-out;
+}
+.modal {
+  width: min(420px, 100%);
+  max-height: 90dvh;
+  overflow: auto;
+  padding: 22px;
+  text-align: center;
+  animation: pop-in 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.modal h2 {
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+}
+.modal p {
+  color: var(--text-dim);
+  margin: 0 0 18px;
+}
+.modal__actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
