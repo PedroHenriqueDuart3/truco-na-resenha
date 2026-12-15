@@ -7,6 +7,9 @@ Sem cadastro e sem login: você escolhe um apelido e um avatar e entra na fila.
 - **1x1 (mano a mano):** duas pessoas na fila 1x1 já formam uma mesa.
 - **Contra robôs:** a partida começa na hora, com 7 níveis de dificuldade (Bronze, Ouro, Platina,
   Diamante, Mestre, Elite e Desafiante). Os robôs aparecem sempre com 🤖 e nunca entram na fila online.
+- **Mesa privada:** você cria a mesa e manda o **link** e a **senha de 6 dígitos** para quem quiser
+  chamar. Sem a senha ninguém entra. No lobby dá para escolher os lugares, completar com robôs e
+  começar quando quiser. Quem joga na fila online nunca cai na sua mesa.
 
 É grátis e sem apostas. Não há dinheiro, moedas, loja nem compras.
 
@@ -117,7 +120,7 @@ docker run -p 3001:3001 truco-na-resenha
 
 ## Como testar com 4 jogadores
 
-Uma partida precisa de **4 pessoas na fila**. Há três formas de juntar quatro.
+Uma partida online 2x2 precisa de **4 pessoas na fila**. Há algumas formas de juntar quatro.
 
 ### 1. Quatro abas no mesmo computador
 
@@ -143,7 +146,16 @@ Se não conectar, libere a porta no firewall do Windows.
 
 Toque em **🤖 Contra robôs** na tela inicial e escolha o nível. A partida começa na hora.
 
-### 4. Robôs de teste para a fila online (só para desenvolvimento)
+### 4. Mesa privada (amigos + robôs)
+
+1. Toque em **🔒 Mesa privada**.
+2. Na mesa criada, toque em **Copiar convite**. O convite leva o link e a senha.
+3. Quem abrir o link digita a senha e entra.
+4. Complete os lugares vagos com robôs e toque em **COMEÇAR PARTIDA**.
+
+Para testar sozinho, abra o link em outra aba.
+
+### 5. Robôs de teste para a fila online (só para desenvolvimento)
 
 ```bash
 npm run bots -- 3                              # 3 robôs em http://localhost:3001
@@ -170,6 +182,7 @@ npm run typecheck   # checagem de tipos dos 3 pacotes
 | Multiplayer | `packages/server/test/multiplayer.test.ts` | Servidor real com **4 clientes Socket.IO** (detalhes abaixo) |
 | Robôs | `packages/server/test/bots.test.ts` | Decisões, legalidade em todos os níveis, força relativa e partida completa via WebSocket |
 | 1x1 | `packages/server/test/mode1v1.test.ts` | Motor e multiplayer do mano a mano |
+| Mesas privadas | `packages/server/test/tables.test.ts` | Senha (força e distribuição), regras do lobby, convite, bloqueio, partida e volta ao lobby |
 | Worker | `packages/client/src/workers/worker.test.ts` | Análise de força da mão, síntese de áudio, posições na mesa |
 
 A suíte multiplayer joga partidas completas e verifica:
