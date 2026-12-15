@@ -1,7 +1,8 @@
 /**
- * Mesas privadas (lobbies): quem tem o link e a senha entra, escolhe o lugar e
- * espera o anfitrião começar. O anfitrião pode completar a mesa com robôs, remover
- * jogadores, sortear lugares e gerar uma nova senha.
+ * Mesas privadas (lobbies): quem tem o link e a senha entra e espera o anfitrião
+ * começar. O anfitrião pode completar a mesa com robôs, remover jogadores e gerar
+ * uma nova senha. As vagas do lobby não definem times: eles são sorteados pelo
+ * servidor a cada partida (RoomManager.createDrawn) e ninguém pode trocá-los.
  *
  * Esta classe só guarda e valida o estado; o envio de eventos fica no gateway.
  */
@@ -16,7 +17,6 @@ import {
   type PrivateTableView,
   type Seat,
   type TablePeek,
-  type TeamId,
 } from '@truco/shared';
 import { shuffle, type Rng } from '../engine/rng';
 import { generateTableCode } from './tableCode';
@@ -60,8 +60,6 @@ function sameCode(a: string, b: string): boolean {
   const y = Buffer.from(b.padEnd(6, ' '));
   return x.length === y.length && timingSafeEqual(x, y);
 }
-
-const teamOf = (seat: Seat): TeamId => (seat % 2) as TeamId;
 
 export class PrivateTableManager {
   private tables = new Map<string, PrivateTable>();
@@ -148,19 +146,6 @@ export class PrivateTableManager {
     return { closed: false };
   }
 
-  moveSeat(table: PrivateTable, playerId: string, to: Seat): TableResult {
-    if (table.status !== 'lobby') return fail('TABLE_BUSY', 'A partida já começou.');
-    const from = this.seatOf(table, playerId);
-    if (from < 0) return fail('NOT_ALLOWED', 'Você não está nesta mesa.');
-    if (!Number.isInteger(to) || to < 0 || to >= table.seats.length) return fail('INVALID_PAYLOAD', 'Lugar inválido.');
-    if (from === to) return { ok: true };
-    if (table.seats[to]) return fail('SEAT_TAKEN', 'Esse lugar já está ocupado.');
-    table.seats[to] = table.seats[from];
-    table.seats[from] = null;
-    this.touch(table);
-    return { ok: true };
-  }
-
   /** Anfitrião coloca, troca o nível ou remove (level = null) um robô. */
   setBot(table: PrivateTable, hostId: string, seat: Seat, level: BotLevelId | null): TableResult {
     const guard = this.hostGuard(table, hostId, seat);
@@ -190,15 +175,6 @@ export class PrivateTableManager {
     table.seats[seat] = null;
     this.touch(table);
     return { ok: true, playerId: target.playerId };
-  }
-
-  /** Sorteia os lugares (e, portanto, as duplas). */
-  shuffleSeats(table: PrivateTable, hostId: string): TableResult {
-    if (table.hostId !== hostId) return fail('NOT_HOST', 'Só o anfitrião pode sortear os lugares.');
-    if (table.status !== 'lobby') return fail('TABLE_BUSY', 'A partida já começou.');
-    table.seats = shuffle(table.seats, this.rng);
-    this.touch(table);
-    return { ok: true };
   }
 
   /** Nova senha: invalida a anterior e desbloqueia as entradas. */
@@ -249,7 +225,6 @@ export class PrivateTableManager {
       locked: this.isLocked(table),
       seats: table.seats.map((m, seat) => ({
         seat,
-        team: teamOf(seat),
         kind: !m ? 'empty' : m.bot ? 'bot' : 'human',
         playerId: m?.playerId ?? null,
         nickname: m?.nickname ?? null,

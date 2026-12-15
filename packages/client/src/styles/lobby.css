@@ -87,20 +87,21 @@
   text-underline-offset: 3px;
 }
 
-.lobby__teams {
+.lobby__people h2 {
+  font-size: 17px;
+}
+.lobby__people h2 span {
+  color: var(--gold-hi);
+}
+.lobby__draw {
+  margin: 2px 0 8px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.lobby__seats {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.lobby__team {
-  display: grid;
-  align-content: start;
   gap: 8px;
-}
-.lobby__team h2 {
-  font-size: 15px;
-  text-align: center;
-  color: var(--team);
 }
 .lobby__seat {
   display: grid;
@@ -109,8 +110,8 @@
   gap: 4px 10px;
   padding: 10px;
   border-radius: 14px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--team-lo) 45%, transparent), rgba(0, 0, 0, 0.45));
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--team) 55%, transparent);
+  background: rgba(0, 0, 0, 0.4);
+  box-shadow: inset 0 0 0 1.5px rgba(244, 181, 63, 0.35);
 }
 .lobby__seat.kind-empty {
   background: rgba(255, 255, 255, 0.04);

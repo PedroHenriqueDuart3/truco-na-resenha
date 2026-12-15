@@ -5,7 +5,7 @@
  */
 import type { BotLevelId } from './bots';
 import type { Avatar } from './catalog';
-import type { Seat, TeamId } from './protocol';
+import type { Seat } from './protocol';
 import type { GameModeId } from './rules';
 
 export const TABLE_CODE_LENGTH = 6;
@@ -27,9 +27,9 @@ export function tableIdFromPath(path: string): string | null {
   return m ? m[1] : null;
 }
 
+/** Vaga no lobby. Não tem time: os times só existem depois do sorteio, quando a partida começa. */
 export interface TableSeatView {
   seat: Seat;
-  team: TeamId;
   kind: 'empty' | 'human' | 'bot';
   playerId: string | null;
   nickname: string | null;

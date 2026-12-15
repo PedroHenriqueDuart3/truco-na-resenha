@@ -27,22 +27,26 @@ export class RoomManager {
     return id ? this.rooms.get(id) : undefined;
   }
 
-  /** Cria uma partida da fila pública: sorteia os lugares (e portanto as duplas) e quem começa. */
+  /** Cria uma partida da fila pública. */
   create(mode: GameModeId, players: Session[]): GameRoom {
-    const seated = drawSeats(players, this.rng);
-    return this.createSeated(mode, seated.map((s) => GameRoom.seatFor(s)));
+    return this.createDrawn(mode, players.map((s) => GameRoom.seatFor(s)));
+  }
+
+  /** Sorteia os lugares e cria a partida. É o único caminho: ninguém escolhe time, em nenhum modo. */
+  createDrawn(mode: GameModeId, players: SeatPlayer[]): GameRoom {
+    return this.createSeated(mode, drawSeats(players, this.rng));
   }
 
   /**
-   * Partida contra robôs: a pessoa no assento 0, um robô parceiro (no 2x2) e robôs
-   * adversários, todos do mesmo nível. Os robôs são identificados na mesa.
+   * Partida contra robôs: uma pessoa e robôs do mesmo nível no resto da mesa.
+   * Os robôs são identificados na mesa.
    */
   createWithBots(mode: GameModeId, human: Session, level: BotLevelId): GameRoom {
     const players = getMode(mode)?.players ?? 4;
     const personas = this.botPersonas(players - 1);
     const seats: SeatPlayer[] = [GameRoom.seatFor(human)];
     for (let i = 1; i < players; i++) seats.push(RoomManager.botSeat(personas[i - 1], level));
-    return this.createSeated(mode, seats);
+    return this.createDrawn(mode, seats);
   }
 
   /** Sorteia nomes de robôs sem repetir. */
@@ -54,8 +58,7 @@ export class RoomManager {
     return { playerId: `bot-${randomBytes(6).toString('base64url')}`, nickname: persona.name, avatar: persona.avatar, connected: true, bot: level };
   }
 
-  /** Cria a partida com os assentos já definidos (fila, robôs ou mesa privada). */
-  createSeated(mode: GameModeId, seats: SeatPlayer[]): GameRoom {
+  private createSeated(mode: GameModeId, seats: SeatPlayer[]): GameRoom {
     const id = randomBytes(6).toString('base64url');
     const match = TrucoMatch.create(this.rng, { playerCount: seats.length });
     const room = new GameRoom(id, mode, seats, match, this.transport, this.timings, this.hooks());
