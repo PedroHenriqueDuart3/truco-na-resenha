@@ -73,7 +73,7 @@ describe('Matchmaking via WebSocket', () => {
     expect(await c.emit(EV.setProfile, { nickname: 'p0rra', avatar: '🤠' })).toMatchObject({ ok: false, code: 'INVALID_NICKNAME' });
     expect(await c.emit(EV.setProfile, { nickname: 'Pedro', avatar: '💩' })).toMatchObject({ ok: false, code: 'INVALID_AVATAR' });
     expect(await c.emit(EV.setProfile, { nickname: 'Pedro', avatar: '🦊' })).toMatchObject({ ok: true });
-    expect(await c.emit(EV.queueJoin, { mode: 'paulista-1v1' })).toMatchObject({ ok: false, code: 'INVALID_MODE' });
+    expect(await c.emit(EV.queueJoin, { mode: 'paulista-3v3' })).toMatchObject({ ok: false, code: 'INVALID_MODE' });
   });
 });
 
