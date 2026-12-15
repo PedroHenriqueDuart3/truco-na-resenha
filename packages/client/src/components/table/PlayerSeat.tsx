@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { PublicPlayer } from '@truco/shared';
+import { getBotLevel, type PublicPlayer } from '@truco/shared';
 import type { SeatPos } from '../../lib/seats';
 import { serverNow, useGame, type Bubble } from '../../store/useGame';
 import { PlayingCard } from '../cards/PlayingCard';
@@ -65,6 +65,8 @@ function SeatBubble({ bubble }: { bubble: Bubble }) {
 export function PlayerSeat({ player, pos, isMe, isPartner, active, deadline, handKey }: Props) {
   const bubble = useGame((s) => s.bubbles.find((b) => b.seat === player.seat));
   const cardsShown = isMe ? 0 : player.cardsInHand;
+  const bot = getBotLevel(player.bot);
+  const role = isPartner ? 'parceiro' : 'adversário';
   return (
     <div className={`seat seat--${pos} team-${player.team} ${active ? 'is-active' : ''} ${player.connected ? '' : 'is-offline'}`}>
       <div className="seat__avatar-wrap">
@@ -73,6 +75,11 @@ export function PlayerSeat({ player, pos, isMe, isPartner, active, deadline, han
           {player.avatar}
         </div>
         {player.isMao && <span className="seat__mao" title="Primeiro a jogar nesta mão">MÃO</span>}
+        {bot && (
+          <span className="seat__bot" title={`Robô nível ${bot.name}`} aria-label={`Robô nível ${bot.name}`}>
+            🤖
+          </span>
+        )}
         {!player.connected && (
           <span className="seat__offline" title="Desconectado">
             📡
@@ -81,7 +88,7 @@ export function PlayerSeat({ player, pos, isMe, isPartner, active, deadline, han
       </div>
       <div className="seat__plate">
         <span className="seat__name">{isMe ? 'Você' : player.nickname}</span>
-        <span className="seat__tag">{isMe ? player.nickname : isPartner ? 'parceiro' : 'adversário'}</span>
+        <span className="seat__tag">{isMe ? player.nickname : bot ? `${bot.emoji} ${bot.name} · ${role}` : role}</span>
       </div>
       {cardsShown > 0 && (
         <div className="seat__cards" key={handKey} aria-label={`${cardsShown} cartas`}>

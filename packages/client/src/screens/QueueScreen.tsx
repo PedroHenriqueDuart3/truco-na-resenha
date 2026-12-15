@@ -1,4 +1,4 @@
-import { getMode, makeCard } from '@truco/shared';
+import { getBotLevel, getMode, makeCard } from '@truco/shared';
 import { CardBack, CardFace } from '../components/cards/CardFace';
 import { leaveQueue } from '../net/actions';
 import { useGame } from '../store/useGame';
@@ -10,6 +10,8 @@ export function QueueScreen() {
   const mode = useGame((s) => s.mode);
   const found = useGame((s) => s.matchFoundAt);
   const profile = useGame((s) => s.profile);
+  const botLevel = useGame((s) => s.botLevel);
+  const level = getBotLevel(botLevel);
   const info = getMode(mode);
   const needed = queue?.needed ?? info?.players ?? 4;
   const waiting = Math.min(queue?.waiting ?? 1, needed);
@@ -33,8 +35,8 @@ export function QueueScreen() {
 
       {found ? (
         <div className="queue__found">
-          <h1>Partida encontrada!</h1>
-          <p>{needed > 2 ? 'Sorteando as duplas e embaralhando…' : 'Embaralhando as cartas…'}</p>
+          <h1>{level ? `Robôs ${level.name} ${level.emoji}` : 'Partida encontrada!'}</h1>
+          <p>{level ? 'Os robôs estão puxando as cadeiras…' : needed > 2 ? 'Sorteando as duplas e embaralhando…' : 'Embaralhando as cartas…'}</p>
         </div>
       ) : (
         <div className="queue__info">

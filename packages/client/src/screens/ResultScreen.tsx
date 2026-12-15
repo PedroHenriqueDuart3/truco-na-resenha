@@ -64,7 +64,7 @@ export function ResultScreen() {
               <span className="result__players">
                 {view.players
                   .filter((p) => p.team === team)
-                  .map((p) => `${p.avatar} ${p.nickname}`)
+                  .map((p) => `${p.avatar} ${p.nickname}${p.bot ? ' 🤖' : ''}`)
                   .join('  ·  ')}
               </span>
             </div>
@@ -87,7 +87,7 @@ export function ResultScreen() {
               const p = view.players[s.seat];
               return (
                 <tr key={s.seat} className={`team-${p.team}`}>
-                  <td><span className="result__dot" />{p.avatar} {p.seat === view.mySeat ? 'Você' : p.nickname}</td>
+                  <td><span className="result__dot" />{p.avatar} {p.seat === view.mySeat ? 'Você' : p.nickname}{p.bot ? ' 🤖' : ''}</td>
                   <td>{s.tricksWon}</td>
                   <td>{s.trucosCalled}</td>
                   <td>{s.manilhasPlayed}</td>
@@ -98,7 +98,7 @@ export function ResultScreen() {
         </table>
 
         <div className="result__actions">
-          <button type="button" className="btn btn--big btn--green" onClick={() => void playAgain()}>JOGAR NOVAMENTE</button>
+          <button type="button" className="btn btn--big btn--green" onClick={() => void playAgain()}>{view.players.some((p) => p.bot) && view.players.filter((p) => !p.bot).length === 1 ? 'REVANCHE' : 'JOGAR NOVAMENTE'}</button>
           <button type="button" className="btn btn--ghost" onClick={() => void leaveGame()}>SAIR</button>
         </div>
       </div>

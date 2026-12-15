@@ -131,6 +131,16 @@ export function HelpScreen() {
         </section>
 
         <section>
+          <h2>Robôs 🤖</h2>
+          <ul>
+            <li>Em <strong>Contra robôs</strong> você joga na hora, sem esperar ninguém: no 2x2 com um robô de parceiro contra dois robôs; no 1x1, contra um robô.</li>
+            <li>Sete níveis: Bronze, Ouro, Platina, Diamante, Mestre, Elite e Desafiante. Os mais fortes lembram as cartas que saíram, leem os seus pedidos de truco e blefam.</li>
+            <li>Robôs só enxergam as próprias cartas, como qualquer jogador. E aparecem sempre com 🤖 na mesa: nunca se passam por pessoas, e não entram na fila de partidas online.</li>
+            <li>O robô parceiro manda sinais e dá opinião na dupla, mas deixa com você a decisão de aceitar ou correr.</li>
+          </ul>
+        </section>
+
+        <section>
           <h2>Tempo, quedas e abandono</h2>
           <ul>
             <li>Cada jogada tem 30 segundos. Se o tempo acabar, o jogo joga a sua carta mais fraca (ou corre do pedido).</li>
