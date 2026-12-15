@@ -15,11 +15,14 @@ import {
   type HelloResponse,
   type QueueStatus,
   type ServerStats,
+  type TableClosed,
 } from '@truco/shared';
 import type { Matchmaker } from '../matchmaking/Matchmaker';
 import type { RoomManager } from '../rooms/RoomManager';
 import { RateLimiter, type RateCategory } from '../security/RateLimiter';
-import { parseAction, parseBotsStart, parseChat, parseHello, parseMode, parseProfile, parseSignal } from '../security/validate';
+import { parseAction, parseBotsStart, parseChat, parseHello, parseMode, parseProfile, parseSeat, parseSignal, parseTableBot, parseTableId, parseTableJoin } from '../security/validate';
+import { GameRoom } from '../rooms/GameRoom';
+import type { PrivateTable, PrivateTableManager } from '../tables/PrivateTableManager';
 import type { Session, SessionManager } from '../sessions/SessionManager';
 import type { ActionResult } from '../engine/types';
 
@@ -36,6 +39,7 @@ export interface GatewayDeps {
   sessions: SessionManager;
   matchmaker: Matchmaker;
   rooms: RoomManager;
+  tables: PrivateTableManager;
   maxConnectionsPerIp: number;
   rateLimitMultiplier: number;
   markDirty: () => void;
@@ -47,8 +51,67 @@ export function playerChannel(playerId: string): string {
 }
 
 export function attachGateway(deps: GatewayDeps) {
-  const { io, sessions, matchmaker, rooms } = deps;
+  const { io, sessions, matchmaker, rooms, tables } = deps;
   const connectionsPerIp = new Map<string, number>();
+  /** Limite de tentativas de senha por IP (compartilhado entre conexões do mesmo IP). */
+  const joinLimiters = new Map<string, RateLimiter>();
+
+  /* ------------------------------ Mesas privadas ------------------------------ */
+
+  const isConnected = (playerId: string) => !!sessions.getByPlayer(playerId)?.socketId;
+  const inActiveGame = (s: Session) => {
+    const room = rooms.get(s.roomId);
+    return !!room && room.hasPlayer(s.playerId) && !room.finished;
+  };
+
+  /** Envia a cada pessoa da mesa a sua visão do lobby. */
+  const pushTable = (table: PrivateTable) => {
+    for (const m of tables.humans(table)) io.to(playerChannel(m.playerId)).emit(EV.tableState, tables.view(table, m.playerId, isConnected));
+    deps.markDirty();
+  };
+
+  const notifyClosed = (playerId: string, payload: TableClosed) => io.to(playerChannel(playerId)).emit(EV.tableClosed, payload);
+
+  /** Mesa da sessão, se ela ainda faz parte dela. */
+  const memberTable = (s: Session): PrivateTable | undefined => {
+    const t = tables.get(s.tableId);
+    if (!t || tables.seatOf(t, s.playerId) < 0) {
+      s.tableId = null;
+      return undefined;
+    }
+    return t;
+  };
+
+  /** Sai da mesa (e, se a partida dela estiver em andamento, da partida — W.O.). */
+  const leaveTable = (s: Session) => {
+    const t = memberTable(s);
+    if (!t) return;
+    const room = rooms.get(s.roomId);
+    if (room && room.id === t.roomId && room.hasPlayer(s.playerId) && !room.finished) room.leave(s.playerId);
+    const res = tables.leave(t, s.playerId);
+    s.tableId = null;
+    if (!res.closed) pushTable(t);
+    deps.markDirty();
+  };
+
+  // Partida de mesa privada terminou: todos voltam para o lobby da mesa.
+  rooms.onFinished = (room) => {
+    const t = tables.byRoom(room.id);
+    if (!t) return;
+    tables.markLobby(t);
+    pushTable(t);
+  };
+
+  const pruneTimer = setInterval(() => {
+    for (const t of tables.prune(isConnected)) {
+      for (const m of tables.humans(t)) {
+        const s = sessions.getByPlayer(m.playerId);
+        if (s?.tableId === t.id) s.tableId = null;
+        notifyClosed(m.playerId, { tableId: t.id, reason: 'closed' });
+      }
+    }
+    joinLimiters.clear();
+  }, 60_000);
 
   const broadcastQueue = (mode: GameModeId) => {
     const waiting = matchmaker.waiting(mode);
@@ -140,12 +203,15 @@ export function attachGateway(deps: GatewayDeps) {
 
       const room = rooms.get(session.roomId);
       if (!room || !room.hasPlayer(session.playerId)) session.roomId = null;
+      const table = memberTable(session);
+      if (table) setImmediate(() => pushTable(table));
       const res: HelloResponse = {
         token: session.token,
         playerId: session.playerId,
         resumed,
         profile: session.nickname && session.avatar ? { nickname: session.nickname, avatar: session.avatar } : null,
         roomId: session.roomId,
+        tableId: table?.id ?? null,
       };
       if (room && session.roomId) {
         const s = session;
@@ -182,6 +248,7 @@ export function attachGateway(deps: GatewayDeps) {
         if (!room.finished) return err('ALREADY_IN_GAME', 'Você já está em uma partida.');
         room.leave(session.playerId);
       }
+      leaveTable(session);
       session.roomId = null;
       const previous = matchmaker.leave(session.playerId);
       if (previous && previous !== mode) broadcastQueue(previous);
@@ -206,6 +273,7 @@ export function attachGateway(deps: GatewayDeps) {
       const queued = matchmaker.leave(session.playerId);
       session.queuedMode = null;
       if (queued) broadcastQueue(queued);
+      leaveTable(session);
       const room = rooms.createWithBots(req.mode, session, req.level);
       deps.log(`Partida ${room.id} contra robôs (${req.mode}, ${req.level}): ${session.nickname}`);
       io.to(playerChannel(session.playerId)).emit(EV.matchFound, { roomId: room.id, mode: req.mode });
@@ -213,6 +281,133 @@ export function attachGateway(deps: GatewayDeps) {
       deps.markDirty();
       return { ok: true, data: { roomId: room.id } };
     });
+
+    /* ---------------------------- Mesas privadas ---------------------------- */
+
+    const profileOf = (s: Session) => ({ playerId: s.playerId, nickname: s.nickname!, avatar: s.avatar! });
+
+    on(EV.tableCreate, 'queue', (payload, session) => {
+      if (!requireSession(session)) return err('NO_SESSION', 'Sessão não iniciada.');
+      if (!session.nickname || !session.avatar) return err('NO_PROFILE', 'Escolha um apelido primeiro.');
+      const mode = parseMode(payload);
+      if (!mode || !getMode(mode)?.enabled) return err('INVALID_MODE', 'Modalidade indisponível.');
+      if (inActiveGame(session)) return err('ALREADY_IN_GAME', 'Você já está em uma partida.');
+      const queued = matchmaker.leave(session.playerId);
+      session.queuedMode = null;
+      if (queued) broadcastQueue(queued);
+      leaveTable(session);
+      const table = tables.create(profileOf(session), mode);
+      session.tableId = table.id;
+      deps.log(`Mesa privada ${table.id} criada (${mode}) por ${session.nickname}`);
+      pushTable(table);
+      return { ok: true, data: tables.view(table, session.playerId, isConnected) };
+    });
+
+    on(EV.tablePeek, 'state', (payload) => {
+      const id = parseTableId(payload);
+      const table = tables.get(id);
+      if (!table) return err('TABLE_NOT_FOUND', 'Mesa não encontrada. O link pode ter expirado.');
+      return { ok: true, data: tables.peek(table) };
+    });
+
+    on(EV.tableJoin, 'queue', (payload, session) => {
+      if (!requireSession(session)) return err('NO_SESSION', 'Sessão não iniciada.');
+      if (!session.nickname || !session.avatar) return err('NO_PROFILE', 'Escolha um apelido primeiro.');
+      const req = parseTableJoin(payload);
+      if (!req) return err('INVALID_PAYLOAD', 'A senha tem 6 números.');
+      let limiter = joinLimiters.get(ip);
+      if (!limiter) joinLimiters.set(ip, (limiter = new RateLimiter(deps.rateLimitMultiplier)));
+      if (!limiter.take('join')) return err('RATE_LIMITED', 'Muitas tentativas. Espere um pouco e tente de novo.');
+      const table = tables.get(req.tableId);
+      if (!table) return err('TABLE_NOT_FOUND', 'Mesa não encontrada. O link pode ter expirado.');
+      const alreadyHere = tables.seatOf(table, session.playerId) >= 0;
+      if (!alreadyHere && inActiveGame(session)) return err('ALREADY_IN_GAME', 'Você já está em uma partida.');
+      const res = tables.join(table, profileOf(session), req.code);
+      if (!res.ok) {
+        if (res.code === 'WRONG_CODE' || res.code === 'TABLE_LOCKED') pushTable(table); // avisa o anfitrião do bloqueio
+        return res;
+      }
+      const queued = matchmaker.leave(session.playerId);
+      session.queuedMode = null;
+      if (queued) broadcastQueue(queued);
+      if (session.tableId && session.tableId !== table.id) leaveTable(session);
+      session.tableId = table.id;
+      pushTable(table);
+      return { ok: true, data: tables.view(table, session.playerId, isConnected) };
+    });
+
+    on(EV.tableLeave, 'table', (_payload, session) => {
+      if (!requireSession(session)) return err('NO_SESSION', 'Sessão não iniciada.');
+      leaveTable(session);
+      return { ok: true };
+    });
+
+    /** Executa uma ação de lobby e, se der certo, atualiza todos da mesa. */
+    const tableAction = (session: Session | undefined, fn: (t: PrivateTable, s: Session) => Ack): Ack => {
+      if (!requireSession(session)) return err('NO_SESSION', 'Sessão não iniciada.');
+      const t = memberTable(session);
+      if (!t) return err('TABLE_NOT_FOUND', 'Você não está em uma mesa.');
+      const res = fn(t, session);
+      if (res.ok) pushTable(t);
+      return res;
+    };
+
+    on(EV.tableSeat, 'table', (payload, session) =>
+      tableAction(session, (t, s) => {
+        const seat = parseSeat(payload);
+        if (seat === null) return err('INVALID_PAYLOAD', 'Lugar inválido.');
+        return tables.moveSeat(t, s.playerId, seat);
+      }),
+    );
+
+    on(EV.tableBot, 'table', (payload, session) =>
+      tableAction(session, (t, s) => {
+        const req = parseTableBot(payload);
+        if (!req) return err('INVALID_LEVEL', 'Nível de robô inválido.');
+        return tables.setBot(t, s.playerId, req.seat, req.level);
+      }),
+    );
+
+    on(EV.tableKick, 'table', (payload, session) =>
+      tableAction(session, (t, s) => {
+        const seat = parseSeat(payload);
+        if (seat === null) return err('INVALID_PAYLOAD', 'Lugar inválido.');
+        const res = tables.kick(t, s.playerId, seat);
+        if (!res.ok) return res;
+        const kicked = sessions.getByPlayer(res.playerId);
+        if (kicked?.tableId === t.id) kicked.tableId = null;
+        notifyClosed(res.playerId, { tableId: t.id, reason: 'kicked' });
+        return { ok: true };
+      }),
+    );
+
+    on(EV.tableShuffle, 'table', (_payload, session) => tableAction(session, (t, s) => tables.shuffleSeats(t, s.playerId)));
+    on(EV.tableNewCode, 'table', (_payload, session) => tableAction(session, (t, s) => tables.newCode(t, s.playerId)));
+
+    on(EV.tableStart, 'queue', (_payload, session) =>
+      tableAction(session, (t, s) => {
+        const ready = (playerId: string) => {
+          const p = sessions.getByPlayer(playerId);
+          return !!p?.socketId && p.tableId === t.id && !inActiveGame(p);
+        };
+        const check = tables.checkStart(t, s.playerId, ready);
+        if (!check.ok) return check;
+        const seats = check.members.map((m) =>
+          m.bot ? { playerId: m.playerId, nickname: m.nickname, avatar: m.avatar, connected: true, bot: m.bot } : GameRoom.seatFor(sessions.getByPlayer(m.playerId)!),
+        );
+        for (const m of check.members) {
+          if (m.bot) continue;
+          const queued = matchmaker.leave(m.playerId);
+          if (queued) broadcastQueue(queued);
+        }
+        const room = rooms.createSeated(t.mode, seats);
+        tables.markPlaying(t, room.id);
+        deps.log(`Mesa privada ${t.id}: partida ${room.id} começou`);
+        for (const m of check.members) if (!m.bot) io.to(playerChannel(m.playerId)).emit(EV.matchFound, { roomId: room.id, mode: t.mode });
+        room.start();
+        return { ok: true };
+      }),
+    );
 
     on(EV.queueLeave, 'queue', (_payload, session) => {
       if (!requireSession(session)) return err('NO_SESSION', 'Sessão não iniciada.');
@@ -283,11 +478,16 @@ export function attachGateway(deps: GatewayDeps) {
       session.queuedMode = null;
       if (mode) broadcastQueue(mode);
       rooms.get(session.roomId)?.setConnected(session.playerId, false);
+      const table = memberTable(session);
+      if (table) pushTable(table);
       deps.markDirty();
     });
   });
 
   return {
-    stop: () => clearInterval(statsTimer),
+    stop: () => {
+      clearInterval(statsTimer);
+      clearInterval(pruneTimer);
+    },
   };
 }

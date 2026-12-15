@@ -13,6 +13,7 @@ import { Matchmaker } from './matchmaking/Matchmaker';
 import { FileSnapshotStore, NullSnapshotStore, RedisSnapshotStore, type SnapshotStore } from './persistence/SnapshotStore';
 import { RoomManager } from './rooms/RoomManager';
 import { SessionManager } from './sessions/SessionManager';
+import { PrivateTableManager } from './tables/PrivateTableManager';
 
 export interface GameServerOptions {
   config: ServerConfig;
@@ -50,20 +51,22 @@ export async function createGameServer({ config, rng = cryptoRng, store, quiet }
     },
   };
   const rooms = new RoomManager(sessions, transport, config.timings, rng, markDirty);
+  const tables = new PrivateTableManager(rng);
 
   // Restaura partidas de um reinício anterior.
   const snapshot = await snapshotStore.load();
   if (snapshot) {
     sessions.restore(snapshot.sessions);
     const n = rooms.restore(snapshot.rooms);
-    log(`Estado restaurado: ${snapshot.sessions.length} sessões, ${n} partidas.`);
+    tables.restore(snapshot.tables, (id) => !!rooms.get(id));
+    log(`Estado restaurado: ${snapshot.sessions.length} sessões, ${n} partidas, ${tables.count()} mesas privadas.`);
   }
 
-  const gateway = attachGateway({ io, sessions, matchmaker, rooms, maxConnectionsPerIp: config.maxConnectionsPerIp, rateLimitMultiplier: config.rateLimitMultiplier, markDirty, log });
+  const gateway = attachGateway({ io, sessions, matchmaker, rooms, tables, maxConnectionsPerIp: config.maxConnectionsPerIp, rateLimitMultiplier: config.rateLimitMultiplier, markDirty, log });
 
   const saveSnapshot = async () => {
     dirty = false;
-    await snapshotStore.save({ version: 1, savedAt: Date.now(), sessions: sessions.snapshot(), rooms: rooms.snapshot() });
+    await snapshotStore.save({ version: 1, savedAt: Date.now(), sessions: sessions.snapshot(), rooms: rooms.snapshot(), tables: tables.snapshot() });
   };
   const persistTimer = setInterval(() => {
     if (dirty) saveSnapshot().catch((e) => log(`Falha ao salvar snapshot: ${e}`));
@@ -88,6 +91,7 @@ export async function createGameServer({ config, rng = cryptoRng, store, quiet }
     sessions,
     matchmaker,
     rooms,
+    tables,
     async start(): Promise<number> {
       await app.listen({ port: config.port, host: config.host });
       started = true;

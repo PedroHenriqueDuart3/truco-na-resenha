@@ -13,6 +13,10 @@ export const RATE_LIMITS = {
   action: { capacity: 12, refillPerSec: 6 },
   comms: { capacity: 3, refillPerSec: 0.6 },
   state: { capacity: 5, refillPerSec: 1 },
+  /** Tentativas de senha de mesa privada (por IP): 6 de uma vez, depois 1 a cada 20 s. */
+  join: { capacity: 6, refillPerSec: 0.05 },
+  /** Ações de lobby (lugar, robôs, sortear…). */
+  table: { capacity: 10, refillPerSec: 3 },
 } satisfies Record<string, BucketSpec>;
 
 export type RateCategory = keyof typeof RATE_LIMITS;
