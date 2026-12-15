@@ -2,7 +2,9 @@
 
 Truco Paulista online, multijogador em tempo real, feito primeiro para o celular.
 Sem cadastro e sem login: você escolhe um apelido e um avatar e entra na fila.
-Quando quatro pessoas estão na fila, o servidor abre uma mesa, sorteia as duplas e quem começa.
+
+- **2x2 (duplas):** quando quatro pessoas estão na fila, o servidor abre uma mesa, sorteia as duplas e quem começa.
+- **1x1 (mano a mano):** duas pessoas na fila 1x1 já formam uma mesa.
 
 É grátis e sem apostas. Não há dinheiro, moedas, loja nem compras.
 

@@ -109,3 +109,14 @@ que quer comunicar (inclusive blefar). Os adversários não recebem nenhum event
 | 👋 Acenar | Pronto para aumentar |
 
 Para alterar, edite `SIGNALS` em `packages/shared/src/catalog.ts` (cliente e servidor usam o mesmo catálogo).
+
+## Modalidade 1x1 (mano a mano)
+
+As mesmas regras valem com 2 jogadores, um contra o outro:
+
+- Cada jogador recebe 3 cartas e o "mão" alterna a cada mão, como no 2x2.
+- Cada vaza tem 2 cartas. Se as duas tiverem a mesma força, a vaza empata.
+- Na **mão de onze**, o jogador com 11 pontos decide sozinho, vendo só as próprias cartas, porque não há parceiro.
+- A **mão de ferro**, o truco e as cartas cobertas funcionam como no 2x2.
+- **Sinais** e **falas de dupla** não existem nessa modalidade, e o servidor recusa os dois. As falas para a mesa continuam disponíveis.
+- A fila 1x1 é separada da fila 2x2.
