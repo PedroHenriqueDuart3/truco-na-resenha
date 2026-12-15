@@ -15,7 +15,7 @@ export const FAST: Timings = {
   botThinkMs: 5,
 };
 
-export async function startServer(opts: { timings?: Partial<Timings>; store?: SnapshotStore; rateLimitMultiplier?: number } = {}): Promise<{ server: GameServer; url: string }> {
+export async function startServer(opts: { timings?: Partial<Timings>; store?: SnapshotStore; rateLimitMultiplier?: number; maxConnectionsPerIp?: number } = {}): Promise<{ server: GameServer; url: string }> {
   const config: ServerConfig = {
     port: 0,
     host: '127.0.0.1',
@@ -23,7 +23,8 @@ export async function startServer(opts: { timings?: Partial<Timings>; store?: Sn
     clientDist: null,
     snapshotFile: null,
     redisUrl: null,
-    maxConnectionsPerIp: 1000,
+    maxConnectionsPerIp: opts.maxConnectionsPerIp ?? 1000,
+    clientIp: { ipHeader: null, trustProxy: 0 },
     rateLimitMultiplier: opts.rateLimitMultiplier ?? 1,
     timings: { ...FAST, ...opts.timings },
   };
