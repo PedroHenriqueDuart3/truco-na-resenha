@@ -1,0 +1,87 @@
+/**
+ * Catálogos fechados de avatares, sinais e falas.
+ * O servidor só aceita IDs presentes aqui — nunca texto livre.
+ */
+
+export const AVATARS = ['🤠', '😎', '🃏', '🤡', '🐸', '🦊', '👑', '🔥', '🐔', '🦜', '🐶', '🧉'] as const;
+export type Avatar = (typeof AVATARS)[number];
+
+export function isAvatar(value: unknown): value is Avatar {
+  return typeof value === 'string' && (AVATARS as readonly string[]).includes(value);
+}
+
+/** Sinal privado entre parceiros (ver docs/REGRAS.md › Sinais). */
+export interface SignalDef {
+  id: string;
+  emoji: string;
+  /** Nome do gesto. */
+  gesture: string;
+  /** Significado combinado. */
+  meaning: string;
+  /** Nome da animação CSS usada no avatar do parceiro. */
+  animation: 'wink' | 'brow' | 'grimace' | 'tongue' | 'smile' | 'doubt' | 'wave';
+}
+
+export const SIGNALS: readonly SignalDef[] = [
+  { id: 'piscar', emoji: '😉', gesture: 'Piscar', meaning: 'Tenho manilha', animation: 'wink' },
+  { id: 'sobrancelha', emoji: '🤨', gesture: 'Levantar a sobrancelha', meaning: 'Tenho carta forte', animation: 'brow' },
+  { id: 'careta', emoji: '😖', gesture: 'Careta', meaning: 'Estou com cartas fracas', animation: 'grimace' },
+  { id: 'lingua', emoji: '😛', gesture: 'Mostrar a língua', meaning: 'Minha mão é interessante', animation: 'tongue' },
+  { id: 'sorriso', emoji: '😁', gesture: 'Sorrir', meaning: 'Estou confiante', animation: 'smile' },
+  { id: 'duvida', emoji: '🤔', gesture: 'Cara de dúvida', meaning: 'Preciso de ajuda', animation: 'doubt' },
+  { id: 'aceno', emoji: '👋', gesture: 'Acenar', meaning: 'Pronto para aumentar', animation: 'wave' },
+];
+
+export function getSignal(id: unknown): SignalDef | undefined {
+  return SIGNALS.find((s) => s.id === id);
+}
+
+export interface QuickMessageDef {
+  id: string;
+  text: string;
+  /** 'hype' recebe destaque visual maior. */
+  tone?: 'hype' | 'fun' | 'nice';
+}
+
+export const PUBLIC_MESSAGES: readonly QuickMessageDef[] = [
+  { id: 'truco', text: 'TRUCO!', tone: 'hype' },
+  { id: 'seis', text: 'SEIS!', tone: 'hype' },
+  { id: 'nove', text: 'NOVE!', tone: 'hype' },
+  { id: 'doze', text: 'DOZE!', tone: 'hype' },
+  { id: 'aceita', text: 'Aceita!' },
+  { id: 'corre', text: 'Corre!' },
+  { id: 'vamoquevamo', text: 'Vamo que vamo!', tone: 'hype' },
+  { id: 'eminha', text: 'É minha!' },
+  { id: 'confiante', text: 'Tô confiante!' },
+  { id: 'maohorrivel', text: 'Que mão horrível KKKK', tone: 'fun' },
+  { id: 'boajogada', text: 'Boa jogada!', tone: 'nice' },
+  { id: 'beloblefe', text: 'Belo blefe!', tone: 'nice' },
+  { id: 'naoacredito', text: 'Não acredito nisso!', tone: 'fun' },
+  { id: 'kkkk', text: 'KKKKKK', tone: 'fun' },
+  { id: 'proxima', text: 'Partiu próxima!' },
+  { id: 'boapartida', text: 'Boa partida!', tone: 'nice' },
+  { id: 'foiquase', text: 'Foi quase!' },
+  { id: 'essadoeu', text: 'Essa doeu!', tone: 'fun' },
+  { id: 'parceirobrabo', text: 'Meu parceiro é brabo!', tone: 'nice' },
+  { id: 'confia', text: 'Confia!' },
+  { id: 'calma', text: 'Calma, emocionado!', tone: 'fun' },
+  { id: 'vamo', text: 'VAMO!', tone: 'hype' },
+];
+
+export const TEAM_MESSAGES: readonly QuickMessageDef[] = [
+  { id: 'confiaemmim', text: 'Confia em mim.' },
+  { id: 'vaicomcalma', text: 'Vai com calma.' },
+  { id: 'podeaumentar', text: 'Pode aumentar.' },
+  { id: 'naoaumenta', text: 'Não aumenta.' },
+  { id: 'toforte', text: 'Tô forte.' },
+  { id: 'tofraco', text: 'Tô fraco.' },
+  { id: 'segura', text: 'Segura essa!' },
+  { id: 'boa', text: 'Boa!' },
+];
+
+export function getQuickMessage(scope: 'public' | 'team', id: unknown): QuickMessageDef | undefined {
+  const list = scope === 'public' ? PUBLIC_MESSAGES : TEAM_MESSAGES;
+  return list.find((m) => m.id === id);
+}
+
+export const TEAM_NAMES = ['Dupla Azul', 'Dupla Vermelha'] as const;
