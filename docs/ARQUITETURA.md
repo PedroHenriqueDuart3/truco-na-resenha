@@ -38,6 +38,8 @@ Navegador (React + Vite)                         Servidor (Node + Fastify + Sock
 | `bots/simulate.ts` | Simulação Monte Carlo do resto da mão a partir da visão de um jogador. |
 | `bots/BotPlayer.ts` | Robô: decide carta, truco, resposta e mão de onze; conversa com o parceiro humano. |
 | `bots/profiles.ts` | Parâmetros dos 7 níveis (simulações, ruído, erros, memória, blefe, leitura). |
+| `tables/PrivateTableManager.ts` | Mesas privadas: lugares, robôs, anfitrião, bloqueio por senhas erradas, snapshot. |
+| `tables/tableCode.ts` | Senha de 6 dígitos com `crypto.randomInt`, rejeitando padrões previsíveis. |
 
 ### Fluxo de uma jogada
 
@@ -80,6 +82,31 @@ a qualquer jogador.
   decide no lugar da jogada automática.
 - **Transparência.** Robôs aparecem sempre com 🤖 e o nível (`PublicPlayer.bot`). Eles nunca entram na
   fila pública: só jogam no modo "contra robôs" ou quando o anfitrião de uma mesa privada os adiciona.
+
+### Mesas privadas
+
+1. O anfitrião cria a mesa (`table:create`). O servidor gera:
+   - um **id** de 72 bits aleatórios, que vira o link `/mesa/<id>`;
+   - uma **senha** de 6 dígitos sorteada com `crypto.randomInt`.
+
+   Senhas previsíveis são descartadas e sorteadas de novo: repetidas (000000), sequências (123456,
+   987654, 135791), dois dígitos só (121212), metades iguais (123123) ou espelhadas (123321), três
+   dígitos iguais seguidos e quatro em sequência. Como é amostragem por rejeição, as senhas que
+   sobram continuam equiprováveis.
+2. Quem abre o link vê só o básico (`table:peek`): anfitrião, modalidade e número de pessoas. A senha
+   **não está no link** e só é enviada a quem já está na mesa.
+3. `table:join` compara a senha em tempo constante (`timingSafeEqual`). Contra força bruta há duas
+   camadas:
+   - um limite **por IP**: 6 tentativas de uma vez, depois 1 a cada 20 s;
+   - um **bloqueio da mesa** após 8 senhas erradas, que dura 10 minutos ou até o anfitrião gerar uma
+     nova senha.
+4. No lobby cada pessoa escolhe o lugar. O anfitrião coloca robôs de qualquer nível, remove pessoas,
+   sorteia os lugares e começa. A partida usa exatamente os lugares escolhidos.
+5. Quando a partida termina, a mesa volta para o lobby com as mesmas pessoas e robôs. Sair da partida
+   no meio é W.O., como em qualquer mesa.
+
+As mesas entram no snapshot (arquivo/Redis) junto com as sessões. Mesas sem ninguém conectado
+por 1 hora são encerradas.
 
 ### Escalabilidade
 

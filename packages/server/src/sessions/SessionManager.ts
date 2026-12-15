@@ -14,6 +14,8 @@ export interface Session {
   avatar: Avatar | null;
   socketId: string | null;
   roomId: string | null;
+  /** Mesa privada (lobby) em que a pessoa está. */
+  tableId: string | null;
   queuedMode: GameModeId | null;
   createdAt: number;
   lastSeenAt: number;
@@ -21,7 +23,7 @@ export interface Session {
   recentActionIds: string[];
 }
 
-export type PersistedSession = Pick<Session, 'token' | 'playerId' | 'nickname' | 'avatar' | 'roomId' | 'createdAt' | 'lastSeenAt'>;
+export type PersistedSession = Pick<Session, 'token' | 'playerId' | 'nickname' | 'avatar' | 'roomId' | 'createdAt' | 'lastSeenAt'> & { tableId?: string | null };
 
 const RECENT_ACTIONS = 64;
 /** Sessões ociosas (sem sala e desconectadas) expiram após este tempo. */
@@ -45,6 +47,7 @@ export class SessionManager {
       avatar: null,
       socketId: null,
       roomId: null,
+      tableId: null,
       queuedMode: null,
       createdAt: t,
       lastSeenAt: t,
@@ -107,7 +110,7 @@ export class SessionManager {
   prune(): void {
     const limit = this.now() - IDLE_TTL_MS;
     for (const s of this.byToken.values()) {
-      if (!s.socketId && !s.roomId && s.lastSeenAt < limit) {
+      if (!s.socketId && !s.roomId && !s.tableId && s.lastSeenAt < limit) {
         this.byToken.delete(s.token);
         this.byPlayer.delete(s.playerId);
       }
@@ -115,14 +118,14 @@ export class SessionManager {
   }
 
   snapshot(): PersistedSession[] {
-    return [...this.byToken.values()].map(({ token, playerId, nickname, avatar, roomId, createdAt, lastSeenAt }) => ({
-      token, playerId, nickname, avatar, roomId, createdAt, lastSeenAt,
+    return [...this.byToken.values()].map(({ token, playerId, nickname, avatar, roomId, tableId, createdAt, lastSeenAt }) => ({
+      token, playerId, nickname, avatar, roomId, tableId, createdAt, lastSeenAt,
     }));
   }
 
   restore(list: PersistedSession[]): void {
     for (const p of list) {
-      const s: Session = { ...p, socketId: null, queuedMode: null, recentActionIds: [] };
+      const s: Session = { ...p, tableId: p.tableId ?? null, socketId: null, queuedMode: null, recentActionIds: [] };
       this.byToken.set(s.token, s);
       this.byPlayer.set(s.playerId, s);
     }

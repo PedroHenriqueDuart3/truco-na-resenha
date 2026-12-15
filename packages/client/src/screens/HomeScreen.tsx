@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AVATARS, BOT_LEVELS, GAME_MODES, getMode, NICKNAME_MAX, validateNickname, type Avatar, type BotLevelId } from '@truco/shared';
 import { playSound, unlockAudio } from '../audio/sound';
 import { ConnectionPill, Logo, Modal, SoundToggle } from '../components/common';
-import { saveProfile, saveProfileAndQueue, startBots } from '../net/actions';
+import { createTable, dismissInvite, joinTable, saveProfile, saveProfileAndQueue, startBots } from '../net/actions';
 import { useGame } from '../store/useGame';
 
 /** Escolha do nível dos robôs. */
@@ -46,6 +46,8 @@ export function HomeScreen() {
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [picker, setPicker] = useState(false);
+  const invite = useGame((s) => s.invite);
+  const [code, setCode] = useState('');
 
   const validation = validateNickname(nickname);
   const queued = stats?.queued?.[mode] ?? 0;
@@ -56,7 +58,21 @@ export function HomeScreen() {
     if (!validation.ok || busy) return;
     playSound('click');
     setBusy(true);
-    await saveProfileAndQueue(validation.value, avatar);
+    if (invite) {
+      if (await saveProfile(validation.value, avatar)) await joinTable(code);
+    } else {
+      await saveProfileAndQueue(validation.value, avatar);
+    }
+    setBusy(false);
+  }
+
+  async function newTable() {
+    setTouched(true);
+    void unlockAudio();
+    if (!validation.ok || busy) return;
+    playSound('click');
+    setBusy(true);
+    if (await saveProfile(validation.value, avatar)) await createTable();
     setBusy(false);
   }
 
@@ -132,6 +148,35 @@ export function HomeScreen() {
           </div>
         </fieldset>
 
+        {invite && (
+          <div className="invite">
+            <h2>🔒 Convite para mesa privada</h2>
+            {invite.peek ? (
+              <p>
+                Mesa de <strong>{invite.peek.hostNickname}</strong> · {getMode(invite.peek.mode)?.name} · {invite.peek.humans}/{invite.peek.seats} pessoas
+                {invite.peek.status === 'playing' ? ' · partida em andamento' : ''}
+              </p>
+            ) : (
+              <p>{invite.error ?? 'Buscando a mesa…'}</p>
+            )}
+            <input
+              className="invite__code"
+              value={code}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]*"
+              maxLength={6}
+              placeholder="000000"
+              aria-label="Senha da mesa (6 números)"
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            />
+            <button type="button" className="invite__dismiss" onClick={dismissInvite}>
+              Ignorar convite
+            </button>
+          </div>
+        )}
+
+        {!invite && (
         <fieldset className="modes">
           <legend className="field__label">Modalidade</legend>
           <div className="modes__list">
@@ -150,16 +195,26 @@ export function HomeScreen() {
             ))}
           </div>
         </fieldset>
+        )}
 
-        <button type="submit" className="btn btn--big btn--green home__play" disabled={conn !== 'online' || busy}>
-          {busy ? 'Entrando…' : 'JOGAR ONLINE'}
+        <button
+          type="submit"
+          className="btn btn--big btn--green home__play"
+          disabled={conn !== 'online' || busy || (!!invite && (code.length !== 6 || !invite.peek))}
+        >
+          {busy ? 'Entrando…' : invite ? 'ENTRAR NA MESA' : 'JOGAR ONLINE'}
         </button>
-        <div className="home__alt">
-          <button type="button" className="btn btn--blue home__alt-btn" disabled={conn !== 'online' || busy} onClick={openBots}>
-            🤖 Contra robôs
-          </button>
-        </div>
-        <p className="home__queued">{queued > 0 ? `${queued} ${queued === 1 ? 'pessoa esperando' : 'pessoas esperando'} uma mesa agora` : ' '}</p>
+        {!invite && (
+          <div className="home__alt">
+            <button type="button" className="btn btn--blue home__alt-btn" disabled={conn !== 'online' || busy} onClick={openBots}>
+              🤖 Contra robôs
+            </button>
+            <button type="button" className="btn home__alt-btn" disabled={conn !== 'online' || busy} onClick={() => void newTable()}>
+              🔒 Mesa privada
+            </button>
+          </div>
+        )}
+        <p className="home__queued">{!invite && queued > 0 ? `${queued} ${queued === 1 ? 'pessoa esperando' : 'pessoas esperando'} uma mesa agora` : ' '}</p>
 
         <div className="home__secondary">
           <button type="button" className="btn btn--ghost btn--small" onClick={() => set({ helpOpen: true })}>

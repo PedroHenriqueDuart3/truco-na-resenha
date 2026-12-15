@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { TEAM_NAMES } from '@truco/shared';
-import { leaveGame, playAgain } from '../net/actions';
+import { backToTable, leaveGame, leaveTable, playAgain } from '../net/actions';
 import { betName } from '../lib/seats';
 import { useGame } from '../store/useGame';
 
@@ -36,6 +36,7 @@ function Confetti() {
 
 export function ResultScreen() {
   const view = useGame((s) => s.view);
+  const table = useGame((s) => s.table);
   const r = view?.matchResult;
   if (!view || !r) return null;
   const won = r.winnerTeam === view.myTeam;
@@ -97,10 +98,17 @@ export function ResultScreen() {
           </tbody>
         </table>
 
+        {table ? (
+          <div className="result__actions">
+            <button type="button" className="btn btn--big btn--green" onClick={() => void backToTable()}>VOLTAR PARA A MESA</button>
+            <button type="button" className="btn btn--ghost" onClick={() => void leaveTable()}>SAIR DA MESA</button>
+          </div>
+        ) : (
         <div className="result__actions">
           <button type="button" className="btn btn--big btn--green" onClick={() => void playAgain()}>{view.players.some((p) => p.bot) && view.players.filter((p) => !p.bot).length === 1 ? 'REVANCHE' : 'JOGAR NOVAMENTE'}</button>
           <button type="button" className="btn btn--ghost" onClick={() => void leaveGame()}>SAIR</button>
         </div>
+        )}
       </div>
     </main>
   );

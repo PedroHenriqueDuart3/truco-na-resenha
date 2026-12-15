@@ -12,6 +12,7 @@ import type { GameModeId } from '@truco/shared';
 import type { MatchState } from '../engine/types';
 import type { SeatPlayer } from '../rooms/projection';
 import type { PersistedSession } from '../sessions/SessionManager';
+import type { TableSnapshot } from '../tables/PrivateTableManager';
 
 export interface RoomSnapshot {
   id: string;
@@ -26,6 +27,8 @@ export interface Snapshot {
   savedAt: number;
   sessions: PersistedSession[];
   rooms: RoomSnapshot[];
+  /** Mesas privadas (opcional: snapshots antigos não têm). */
+  tables?: TableSnapshot[];
 }
 
 export interface SnapshotStore {

@@ -3,9 +3,16 @@
  * da visão enviada pelo servidor; o cliente nunca o altera por conta própria.
  */
 import { create } from 'zustand';
-import type { Avatar, BotLevelId, GameModeId, PlayerView, QueueStatus, ServerStats } from '@truco/shared';
+import { tableIdFromPath, type Avatar, type BotLevelId, type GameModeId, type PlayerView, type PrivateTableView, type QueueStatus, type ServerStats, type TablePeek } from '@truco/shared';
 
-export type Screen = 'home' | 'queue' | 'game' | 'result';
+export type Screen = 'home' | 'queue' | 'lobby' | 'game' | 'result';
+
+/** Convite recebido pelo link /mesa/<id> (a senha é digitada pela pessoa). */
+export interface Invite {
+  tableId: string;
+  peek: TablePeek | null;
+  error: string | null;
+}
 export type ConnState = 'connecting' | 'online' | 'offline';
 
 export interface Bubble {
@@ -38,6 +45,9 @@ interface GameStore {
   /** Nível dos robôs da partida atual/última (modo contra robôs). */
   botLevel: BotLevelId | null;
   screen: Screen;
+  /** Mesa privada em que estou (lobby). */
+  table: PrivateTableView | null;
+  invite: Invite | null;
   helpOpen: boolean;
   queue: QueueStatus | null;
   matchFoundAt: number | null;
@@ -75,6 +85,11 @@ export const useGame = create<GameStore>((set, get) => ({
   mode: 'paulista-2v2',
   botLevel: null,
   screen: 'home',
+  table: null,
+  invite: (() => {
+    const id = typeof location !== 'undefined' ? tableIdFromPath(location.pathname) : null;
+    return id ? { tableId: id, peek: null, error: null } : null;
+  })(),
   helpOpen: false,
   queue: null,
   matchFoundAt: null,

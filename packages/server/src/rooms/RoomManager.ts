@@ -12,6 +12,8 @@ import type { SeatPlayer } from './projection';
 
 export class RoomManager {
   private rooms = new Map<string, GameRoom>();
+  /** Avisado quando uma partida termina (mesas privadas voltam para o lobby). */
+  onFinished: ((room: GameRoom) => void) | null = null;
 
   constructor(
     private readonly sessions: SessionManager,
@@ -99,6 +101,7 @@ export class RoomManager {
   private hooks() {
     return {
       onChange: () => this.onChange(),
+      onFinished: (room: GameRoom) => this.onFinished?.(room),
       onDispose: (room: GameRoom) => {
         this.rooms.delete(room.id);
         for (const seat of room.seats) {

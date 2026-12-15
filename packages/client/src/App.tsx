@@ -5,6 +5,7 @@ import { startConnection } from './net/connection';
 import { GameScreen } from './screens/GameScreen';
 import { HelpScreen } from './screens/HelpScreen';
 import { HomeScreen } from './screens/HomeScreen';
+import { LobbyScreen } from './screens/LobbyScreen';
 import { QueueScreen } from './screens/QueueScreen';
 import { ResultScreen } from './screens/ResultScreen';
 import { useGame } from './store/useGame';
@@ -27,6 +28,7 @@ export function App() {
       <div className="screen" key={screen === 'result' ? 'game' : screen}>
         {screen === 'home' && <HomeScreen />}
         {screen === 'queue' && <QueueScreen />}
+        {screen === 'lobby' && <LobbyScreen />}
         {(screen === 'game' || screen === 'result') && <GameScreen />}
       </div>
       {screen === 'result' && <ResultScreen />}

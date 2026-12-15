@@ -2,7 +2,7 @@
  * Validação estrita dos payloads recebidos. Nada que venha do cliente é confiável:
  * tudo é verificado quanto a tipo, tamanho e valores permitidos.
  */
-import { getMode, isBotLevel, type ActionEnvelope, type BotsStartRequest, type GameModeId, type HelloRequest, type PlayerAction } from '@truco/shared';
+import { getMode, isBotLevel, isTableCodeFormat, isTableIdFormat, type ActionEnvelope, type BotLevelId, type BotsStartRequest, type GameModeId, type HelloRequest, type PlayerAction } from '@truco/shared';
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isShortString = (v: unknown, max: number): v is string => typeof v === 'string' && v.length > 0 && v.length <= max;
@@ -72,4 +72,26 @@ export function parseBotsStart(v: unknown): BotsStartRequest | null {
   const mode = getMode(v.mode);
   if (!mode || !isBotLevel(v.level)) return null;
   return { mode: mode.id, level: v.level };
+}
+
+export function parseTableId(v: unknown): string | null {
+  const id = isObj(v) ? v.tableId : null;
+  return isTableIdFormat(id) ? id : null;
+}
+
+export function parseTableJoin(v: unknown): { tableId: string; code: string } | null {
+  if (!isObj(v) || !isTableIdFormat(v.tableId) || !isTableCodeFormat(v.code)) return null;
+  return { tableId: v.tableId, code: v.code };
+}
+
+export function parseSeat(v: unknown): number | null {
+  const seat = isObj(v) ? v.seat : null;
+  return typeof seat === 'number' && Number.isInteger(seat) && seat >= 0 && seat < 4 ? seat : null;
+}
+
+export function parseTableBot(v: unknown): { seat: number; level: BotLevelId | null } | null {
+  const seat = parseSeat(v);
+  if (seat === null || !isObj(v)) return null;
+  if (v.level === null) return { seat, level: null };
+  return isBotLevel(v.level) ? { seat, level: v.level } : null;
 }
