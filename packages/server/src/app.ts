@@ -62,7 +62,7 @@ export async function createGameServer({ config, rng = cryptoRng, store, quiet }
     log(`Estado restaurado: ${snapshot.sessions.length} sessões, ${n} partidas, ${tables.count()} mesas privadas.`);
   }
 
-  const gateway = attachGateway({ io, sessions, matchmaker, rooms, tables, maxConnectionsPerIp: config.maxConnectionsPerIp, rateLimitMultiplier: config.rateLimitMultiplier, markDirty, log });
+  const gateway = attachGateway({ io, sessions, matchmaker, rooms, tables, maxConnectionsPerIp: config.maxConnectionsPerIp, clientIp: config.clientIp, rateLimitMultiplier: config.rateLimitMultiplier, markDirty, log });
 
   const saveSnapshot = async () => {
     dirty = false;
