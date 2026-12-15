@@ -8,8 +8,8 @@ Sem cadastro e sem login: você escolhe um apelido e um avatar e entra na fila.
 - **Contra robôs:** a partida começa na hora, com 7 níveis de dificuldade (Bronze, Ouro, Platina,
   Diamante, Mestre, Elite e Desafiante). Os robôs aparecem sempre com 🤖 e nunca entram na fila online.
 - **Mesa privada:** você cria a mesa e manda o **link** e a **senha de 6 dígitos** para quem quiser
-  chamar. Sem a senha ninguém entra. No lobby dá para escolher os lugares, completar com robôs e
-  começar quando quiser. Quem joga na fila online nunca cai na sua mesa.
+  chamar. Sem a senha ninguém entra. No lobby dá para completar com robôs e começar quando
+  quiser. Os times são sorteados a cada partida e ninguém pode trocar. Quem joga na fila online nunca cai na sua mesa.
 
 É grátis e sem apostas. Não há dinheiro, moedas, loja nem compras.
 
@@ -217,6 +217,7 @@ npm run typecheck   # checagem de tipos dos 3 pacotes
 | Fila | `packages/server/test/matchmaking.test.ts` | Ordem de chegada, sorteio de lugares e duplas |
 | Multiplayer | `packages/server/test/multiplayer.test.ts` | Servidor real com **4 clientes Socket.IO** (detalhes abaixo) |
 | Robôs | `packages/server/test/bots.test.ts` | Decisões, legalidade em todos os níveis, força relativa e partida completa via WebSocket |
+| Sorteio | `packages/server/test/draw.test.ts` | Todas as divisões de times com a mesma chance; ninguém escolhe nem troca de time |
 | 1x1 | `packages/server/test/mode1v1.test.ts` | Motor e multiplayer do mano a mano |
 | Mesas privadas | `packages/server/test/tables.test.ts` | Senha (força e distribuição), regras do lobby, convite, bloqueio, partida e volta ao lobby |
 | IP do cliente | `packages/server/test/clientIp.test.ts` | IP real atrás de proxy e limite de conexões que não pode ser burlado |

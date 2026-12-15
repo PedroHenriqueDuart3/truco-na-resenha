@@ -38,7 +38,7 @@ Navegador (React + Vite)                         Servidor (Node + Fastify + Sock
 | `bots/simulate.ts` | Simulação Monte Carlo do resto da mão a partir da visão de um jogador. |
 | `bots/BotPlayer.ts` | Robô: decide carta, truco, resposta e mão de onze; conversa com o parceiro humano. |
 | `bots/profiles.ts` | Parâmetros dos 7 níveis (simulações, ruído, erros, memória, blefe, leitura). |
-| `tables/PrivateTableManager.ts` | Mesas privadas: lugares, robôs, anfitrião, bloqueio por senhas erradas, snapshot. |
+| `tables/PrivateTableManager.ts` | Mesas privadas: vagas, robôs, anfitrião, bloqueio por senhas erradas, snapshot. |
 | `tables/tableCode.ts` | Senha de 6 dígitos com `crypto.randomInt`, rejeitando padrões previsíveis. |
 
 ### Fluxo de uma jogada
@@ -100,8 +100,9 @@ a qualquer jogador.
    - um limite **por IP**: 6 tentativas de uma vez, depois 1 a cada 20 s;
    - um **bloqueio da mesa** após 8 senhas erradas, que dura 10 minutos ou até o anfitrião gerar uma
      nova senha.
-4. No lobby cada pessoa escolhe o lugar. O anfitrião coloca robôs de qualquer nível, remove pessoas,
-   sorteia os lugares e começa. A partida usa exatamente os lugares escolhidos.
+4. No lobby o anfitrião coloca robôs de qualquer nível, remove pessoas e começa. As vagas do lobby não
+   têm time: `RoomManager.createDrawn` sorteia os lugares quando a partida começa, e não existe evento
+   para escolher ou trocar. A fila pública e as partidas contra robôs usam o mesmo sorteio.
 5. Quando a partida termina, a mesa volta para o lobby com as mesmas pessoas e robôs. Sair da partida
    no meio é W.O., como em qualquer mesa.
 
