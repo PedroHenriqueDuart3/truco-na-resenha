@@ -107,6 +107,7 @@ export class GameRoom {
     if (seat < 0) return { ok: false, code: 'NOT_IN_GAME', message: 'Você não está nesta mesa.' };
     if (!getSignal(signalId)) return { ok: false, code: 'INVALID_PAYLOAD', message: 'Sinal desconhecido.' };
     if (this.finished) return { ok: false, code: 'GAME_OVER', message: 'A partida já terminou.' };
+    if (this.partnersOf(seat).length === 0) return { ok: false, code: 'NOT_ALLOWED', message: 'Não há parceiro nesta modalidade.' };
     const signal: Signal = { fromSeat: seat, signalId, at: Date.now() };
     for (const partner of this.partnersOf(seat)) this.transport.toPlayer(this.seats[partner].playerId, EV.signal, signal);
     return { ok: true };
@@ -117,6 +118,7 @@ export class GameRoom {
     const seat = this.seatOf(playerId);
     if (seat < 0) return { ok: false, code: 'NOT_IN_GAME', message: 'Você não está nesta mesa.' };
     if (!getQuickMessage(scope, messageId)) return { ok: false, code: 'INVALID_PAYLOAD', message: 'Mensagem desconhecida.' };
+    if (scope === 'team' && this.partnersOf(seat).length === 0) return { ok: false, code: 'NOT_ALLOWED', message: 'Não há dupla nesta modalidade.' };
     const msg: ChatMessage = { fromSeat: seat, messageId, scope, at: Date.now() };
     const targets = scope === 'public' ? this.seats.map((_, i) => i) : [seat, ...this.partnersOf(seat)];
     for (const t of targets) this.transport.toPlayer(this.seats[t].playerId, EV.chat, msg);

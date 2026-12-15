@@ -56,7 +56,7 @@ export interface GameModeInfo {
 /** Modalidades. A arquitetura suporta outras; apenas 2x2 está habilitada nesta versão. */
 export const GAME_MODES: readonly GameModeInfo[] = [
   { id: 'paulista-2v2', name: 'Truco Paulista 2x2', description: 'Duplas sorteadas, até 12 pontos', players: 4, enabled: true },
-  { id: 'paulista-1v1', name: 'Truco Paulista 1x1', description: 'Mano a mano (em breve)', players: 2, enabled: false },
+  { id: 'paulista-1v1', name: 'Truco Paulista 1x1', description: 'Mano a mano, até 12 pontos', players: 2, enabled: true },
 ];
 
 export function getMode(id: unknown): GameModeInfo | undefined {
