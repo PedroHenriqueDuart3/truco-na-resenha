@@ -386,6 +386,8 @@ export class TrucoMatch {
     const { rules } = this.state;
     const outcome = resolveTrick(r.current.plays, r.current.leader, r.vira, rules.tieNextLeader);
     r.tricks.push({ leader: r.current.leader, plays: r.current.plays, winnerTeam: outcome.winnerTeam, winnerSeat: outcome.winnerSeat });
+    // A vaza concluída fica em `tricks` (exibida como lastTrick); a mesa é limpa.
+    r.current = { leader: outcome.nextLeader, plays: [] };
     if (outcome.winnerSeat !== null) this.state.stats[outcome.winnerSeat].tricksWon++;
     this.emit({ type: 'trickEnd', index: r.tricks.length - 1, winnerTeam: outcome.winnerTeam, winnerSeat: outcome.winnerSeat });
 
