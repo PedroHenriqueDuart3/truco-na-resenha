@@ -48,6 +48,14 @@ export type ErrorCode =
   | 'BET_PENDING'
   | 'NOT_ALLOWED'
   | 'GAME_OVER'
+  | 'TABLE_NOT_FOUND'
+  | 'WRONG_CODE'
+  | 'TABLE_FULL'
+  | 'TABLE_LOCKED'
+  | 'TABLE_BUSY'
+  | 'NOT_HOST'
+  | 'SEAT_TAKEN'
+  | 'TABLE_NOT_READY'
   | 'INTERNAL';
 
 /* ------------------------------------------------------------------ */
@@ -217,6 +225,8 @@ export interface HelloResponse {
   resumed: boolean;
   profile: { nickname: string; avatar: Avatar } | null;
   roomId: string | null;
+  /** Mesa privada em que o jogador está (lobby), se houver. */
+  tableId: string | null;
 }
 
 export interface QueueStatus {
@@ -257,6 +267,19 @@ export const EV = {
   error: 'server:error',
   /** Inicia uma partida contra robôs (payload: { mode, level }). */
   botsStart: 'bots:start',
+  /* Mesas privadas */
+  tableCreate: 'table:create',
+  tablePeek: 'table:peek',
+  tableJoin: 'table:join',
+  tableLeave: 'table:leave',
+  tableSeat: 'table:seat',
+  tableBot: 'table:bot',
+  tableKick: 'table:kick',
+  tableShuffle: 'table:shuffle',
+  tableNewCode: 'table:newCode',
+  tableStart: 'table:start',
+  tableState: 'table:state',
+  tableClosed: 'table:closed',
 } as const;
 
 export interface BotsStartRequest {
