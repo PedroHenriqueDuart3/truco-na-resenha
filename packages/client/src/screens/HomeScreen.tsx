@@ -1,9 +1,15 @@
 import { useState } from 'react';
-import { AVATARS, BOT_LEVELS, GAME_MODES, getMode, NICKNAME_MAX, validateNickname, type Avatar, type BotLevelId } from '@truco/shared';
+import { AVATARS, BOT_LEVELS, GAME_MODES, getMode, NICKNAME_MAX, validateNickname, type Avatar, type BotLevelId, type GameModeId } from '@truco/shared';
 import { playSound, unlockAudio } from '../audio/sound';
 import { ConnectionPill, Logo, Modal, SoundToggle } from '../components/common';
 import { createTable, dismissInvite, joinTable, saveProfile, saveProfileAndQueue, startBots } from '../net/actions';
 import { useGame } from '../store/useGame';
+
+const BOT_MATCH: Record<GameModeId, string> = {
+  'paulista-1v1': 'você contra um robô',
+  'paulista-2v2': 'você e um robô parceiro contra dois robôs',
+  'paulista-3v3': 'você e dois robôs parceiros contra três robôs',
+};
 
 /** Escolha do nível dos robôs. */
 function BotPicker({ busy, onPick, onClose }: { busy: boolean; onPick: (level: BotLevelId) => void; onClose: () => void }) {
@@ -11,7 +17,7 @@ function BotPicker({ busy, onPick, onClose }: { busy: boolean; onPick: (level: B
   return (
     <Modal title="Jogar contra robôs" onClose={onClose}>
       <p>
-        {getMode(mode)?.name} · {mode === 'paulista-1v1' ? 'você contra um robô' : 'você e um robô parceiro contra dois robôs'}. Na mesa, todo robô aparece com 🤖.
+        {getMode(mode)?.name} · {BOT_MATCH[mode]}. Na mesa, todo robô aparece com 🤖.
       </p>
       <div className="bots__list">
         {BOT_LEVELS.map((l) => (

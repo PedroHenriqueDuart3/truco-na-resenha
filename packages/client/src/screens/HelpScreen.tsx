@@ -18,12 +18,12 @@ export function HelpScreen() {
         <section>
           <h2>O jogo</h2>
           <p>
-            Truco Paulista em <strong>duplas</strong> (2 contra 2) ou <strong>mano a mano</strong> (1 contra 1), com baralho de 40 cartas (sem 8, 9, 10 e coringas).
+            Truco Paulista em <strong>duplas</strong> (2 contra 2), <strong>trios</strong> (3 contra 3) ou <strong>mano a mano</strong> (1 contra 1), com baralho de 40 cartas (sem 8, 9, 10 e coringas).
             Cada jogador recebe 3 cartas. Ganha quem fizer <strong>12 pontos</strong> primeiro.
           </p>
           <p>
-            Cada <strong>mão</strong> tem até 3 <strong>vazas</strong> (rodadas de uma carta por jogador). A dupla que vencer 2 vazas leva a mão.
-            Parceiros sentam frente a frente e o jogo gira no sentido anti-horário.
+            Cada <strong>mão</strong> tem até 3 <strong>vazas</strong> (rodadas de uma carta por jogador). O time que vencer 2 vazas leva a mão.
+            Parceiros e adversários sentam intercalados e o jogo gira no sentido anti-horário.
           </p>
         </section>
 
@@ -68,7 +68,7 @@ export function HelpScreen() {
         <section>
           <h2>Empates ("empatou")</h2>
           <ul>
-            <li>Se as maiores cartas da vaza forem de duplas diferentes, a vaza empata.</li>
+            <li>Se as maiores cartas da vaza forem de times diferentes, a vaza empata.</li>
             <li>Empatou a 1ª: quem ganhar a 2ª leva a mão. Se a 2ª também empatar, decide a 3ª.</li>
             <li>Ganhou a 1ª e empatou a 2ª: leva quem ganhou a 1ª.</li>
             <li>Uma vaza para cada e empate na 3ª: leva quem ganhou a 1ª.</li>
@@ -90,8 +90,8 @@ export function HelpScreen() {
           </table>
           <ul>
             <li>Na sua vez, toque em <strong>TRUCO!</strong> antes de jogar a carta.</li>
-            <li>A dupla adversária pode <strong>aceitar</strong>, <strong>correr</strong> (vocês ganham o valor anterior) ou <strong>aumentar</strong> (seis, nove, doze).</li>
-            <li>Depois de aceitar, só a dupla que aceitou pode pedir o próximo aumento.</li>
+            <li>O time adversário pode <strong>aceitar</strong>, <strong>correr</strong> (vocês ganham o valor anterior) ou <strong>aumentar</strong> (seis, nove, doze).</li>
+            <li>Depois de aceitar, só o time que aceitou pode pedir o próximo aumento.</li>
             <li>A partir da 2ª vaza você pode jogar uma carta <strong>coberta</strong> (virada): ela não vence ninguém, mas esconde sua carta.</li>
           </ul>
         </section>
@@ -99,15 +99,15 @@ export function HelpScreen() {
         <section>
           <h2>Mão de onze e mão de ferro</h2>
           <ul>
-            <li><strong>Mão de onze:</strong> a dupla com 11 pontos vê as cartas do parceiro e decide se joga. Se jogar, a mão vale 3; se correr, os adversários ganham 1. Não há truco nessa mão.</li>
-            <li><strong>Mão de ferro:</strong> se as duas duplas tiverem 11, todos jogam às cegas (ninguém vê as próprias cartas). Quem ganhar a mão vence a partida.</li>
+            <li><strong>Mão de onze:</strong> o time com 11 pontos vê as cartas dos parceiros e decide se joga. Se jogar, a mão vale 3; se correr, os adversários ganham 1. Não há truco nessa mão.</li>
+            <li><strong>Mão de ferro:</strong> se os dois times tiverem 11, todos jogam às cegas (ninguém vê as próprias cartas). Quem ganhar a mão vence a partida.</li>
           </ul>
         </section>
 
         <section>
           <h2>Sinais 🤫</h2>
           <p>
-            Toque em <strong>Sinais</strong> para mandar um gesto <strong>só para o seu parceiro</strong> — os adversários não veem nada.
+            Toque em <strong>Sinais</strong> para mandar um gesto <strong>só para o seu time</strong> — os adversários não veem nada.
             Os sinais são opcionais e não revelam suas cartas: é você quem decide o que quer dizer.
           </p>
           <ul className="help__signals">
@@ -121,11 +121,11 @@ export function HelpScreen() {
         </section>
 
         <section>
-          <h2>Duplas e mesa</h2>
+          <h2>Times e mesa</h2>
           <ul>
-            <li>As duplas são <strong>sorteadas</strong> pelo servidor quando 4 pessoas entram na mesma modalidade.</li>
-            <li>Você fica embaixo, seu parceiro em cima e os adversários nas laterais. Cores: <span className="help__blue">Dupla Azul</span> e <span className="help__red">Dupla Vermelha</span>.</li>
-            <li>Use <strong>Falas</strong> para mensagens rápidas para a mesa ou só para a dupla.</li>
+            <li>Os times são sempre <strong>sorteados</strong> pelo servidor quando a partida começa, na fila online e na mesa privada. Ninguém escolhe e não dá para trocar.</li>
+            <li>Você fica sempre embaixo. No 2x2, o parceiro fica em cima; no 3x3, os dois parceiros ficam nos cantos de cima. Times: <span className="help__blue">Azul</span> e <span className="help__red">Vermelho</span>.</li>
+            <li>Use <strong>Falas</strong> para mensagens rápidas para a mesa ou só para o seu time.</li>
             <li>No <strong>1x1</strong> não há parceiro: o adversário senta à sua frente, não existem sinais nem falas de dupla, e na mão de onze você decide só com as suas cartas.</li>
           </ul>
         </section>
@@ -133,10 +133,10 @@ export function HelpScreen() {
         <section>
           <h2>Robôs 🤖</h2>
           <ul>
-            <li>Em <strong>Contra robôs</strong> você joga na hora, sem esperar ninguém: no 2x2 com um robô de parceiro contra dois robôs; no 1x1, contra um robô.</li>
+            <li>Em <strong>Contra robôs</strong> você joga na hora, sem esperar ninguém: no 2x2 com um robô de parceiro contra dois; no 3x3 com dois parceiros contra três; no 1x1, contra um robô.</li>
             <li>Sete níveis: Bronze, Ouro, Platina, Diamante, Mestre, Elite e Desafiante. Os mais fortes lembram as cartas que saíram, leem os seus pedidos de truco e blefam.</li>
             <li>Robôs só enxergam as próprias cartas, como qualquer jogador. E aparecem sempre com 🤖 na mesa: nunca se passam por pessoas, e não entram na fila de partidas online.</li>
-            <li>O robô parceiro manda sinais e dá opinião na dupla, mas deixa com você a decisão de aceitar ou correr.</li>
+            <li>O robô parceiro manda sinais e dá opinião para o time, mas deixa com você a decisão de aceitar ou correr.</li>
           </ul>
         </section>
 
@@ -145,7 +145,7 @@ export function HelpScreen() {
           <ul>
             <li>Cada jogada tem 30 segundos. Se o tempo acabar, o jogo joga a sua carta mais fraca (ou corre do pedido).</li>
             <li>Caiu a conexão ou atualizou a página? Volte em até 90 segundos para retomar do mesmo ponto.</li>
-            <li>Quem sai da partida (ou não volta a tempo) entrega a vitória para a dupla adversária (W.O.).</li>
+            <li>Quem sai da partida (ou não volta a tempo) entrega a vitória para o time adversário (W.O.).</li>
           </ul>
         </section>
 

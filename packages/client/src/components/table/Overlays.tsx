@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { PlayerView } from '@truco/shared';
 import { sendAction } from '../../net/actions';
-import { betName, usOrThem, valueLabel } from '../../lib/seats';
+import { betName, isTrio, usOrThem, valueLabel } from '../../lib/seats';
 import { PlayingCard } from '../cards/PlayingCard';
 
 function useSending() {
@@ -47,7 +47,7 @@ export function BetOverlay({ view }: { view: PlayerView }) {
               </button>
             )}
           </div>
-          <p className="bet__hint">Correr entrega {valueLabel(bet.previousValue)} para {usOrThem(bet.requesterTeam, view.myTeam).toLowerCase()}.{view.players.length > 2 && ' Seu parceiro também pode responder.'}</p>
+          <p className="bet__hint">Correr entrega {valueLabel(bet.previousValue)} para {usOrThem(bet.requesterTeam, view.myTeam).toLowerCase()}.{view.players.length > 2 && (isTrio(view.players.length) ? ' Seus parceiros também podem responder.' : ' Seu parceiro também pode responder.')}</p>
         </>
       ) : (
         <p className="bet__wait">
@@ -58,7 +58,7 @@ export function BetOverlay({ view }: { view: PlayerView }) {
   );
 }
 
-/** Decisão da mão de onze (a dupla com 11 vê as cartas do parceiro). */
+/** Decisão da mão de onze (o time com 11 vê as cartas dos parceiros). */
 export function OnzeOverlay({ view }: { view: PlayerView }) {
   const [busy, run] = useSending();
   if (view.phase !== 'maoDeOnzeDecision' || view.onzeTeam === null) return null;
@@ -68,15 +68,19 @@ export function OnzeOverlay({ view }: { view: PlayerView }) {
       <div className="bet__stamp">MÃO DE ONZE</div>
       {ours ? (
         <>
-          <p className="bet__who">{view.players.length > 2 ? 'Vocês têm 11 pontos. Olhem as cartas do parceiro e decidam:' : 'Você tem 11 pontos. Olhe suas cartas e decida:'}</p>
-          {view.partnerHand && (
-            <div className="onze__partner">
-              <span>Cartas do parceiro</span>
-              <div className="onze__cards">
-                {view.partnerHand.map((c) => (
-                  <PlayingCard key={c.id} card={c} size="sm" />
-                ))}
-              </div>
+          <p className="bet__who">{view.players.length > 2 ? `Vocês têm 11 pontos. Olhem as cartas ${isTrio(view.players.length) ? 'dos parceiros' : 'do parceiro'} e decidam:` : 'Você tem 11 pontos. Olhe suas cartas e decida:'}</p>
+          {view.partnerHands && (
+            <div className="onze__partners">
+              {view.partnerHands.map((p) => (
+                <div key={p.seat} className="onze__partner">
+                  <span>Cartas de {view.players[p.seat].nickname}</span>
+                  <div className="onze__cards">
+                    {p.cards.map((c) => (
+                      <PlayingCard key={c.id} card={c} size="sm" />
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           )}
           <div className="bet__actions">

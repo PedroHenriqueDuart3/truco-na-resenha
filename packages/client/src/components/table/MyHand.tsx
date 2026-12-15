@@ -20,7 +20,7 @@ function HandStrength({ view }: { view: PlayerView }) {
       return;
     }
     let alive = true;
-    void analyzeInWorker({ hand: cards, vira: view.vira, seen, opponentCards: cards.length }).then((r) => {
+    void analyzeInWorker({ hand: cards, vira: view.vira, seen, opponentCards: cards.length, opponents: view.players.length / 2 }).then((r) => {
       if (alive && r) setResult(r);
     });
     return () => {
