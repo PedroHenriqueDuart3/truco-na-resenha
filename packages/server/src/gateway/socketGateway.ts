@@ -19,7 +19,7 @@ import {
 import type { Matchmaker } from '../matchmaking/Matchmaker';
 import type { RoomManager } from '../rooms/RoomManager';
 import { RateLimiter, type RateCategory } from '../security/RateLimiter';
-import { parseAction, parseChat, parseHello, parseMode, parseProfile, parseSignal } from '../security/validate';
+import { parseAction, parseBotsStart, parseChat, parseHello, parseMode, parseProfile, parseSignal } from '../security/validate';
 import type { Session, SessionManager } from '../sessions/SessionManager';
 import type { ActionResult } from '../engine/types';
 
@@ -189,6 +189,29 @@ export function attachGateway(deps: GatewayDeps) {
       session.queuedMode = mode;
       tryMatch(mode);
       return { ok: true };
+    });
+
+    // Partida contra robôs: começa na hora, sem passar pela fila pública.
+    on(EV.botsStart, 'queue', (payload, session) => {
+      if (!requireSession(session)) return err('NO_SESSION', 'Sessão não iniciada.');
+      if (!session.nickname || !session.avatar) return err('NO_PROFILE', 'Escolha um apelido primeiro.');
+      const req = parseBotsStart(payload);
+      if (!req) return err('INVALID_LEVEL', 'Nível ou modalidade inválidos.');
+      if (!getMode(req.mode)?.enabled) return err('INVALID_MODE', 'Modalidade indisponível.');
+      const current = rooms.get(session.roomId);
+      if (current && current.hasPlayer(session.playerId)) {
+        if (!current.finished) return err('ALREADY_IN_GAME', 'Você já está em uma partida.');
+        current.leave(session.playerId);
+      }
+      const queued = matchmaker.leave(session.playerId);
+      session.queuedMode = null;
+      if (queued) broadcastQueue(queued);
+      const room = rooms.createWithBots(req.mode, session, req.level);
+      deps.log(`Partida ${room.id} contra robôs (${req.mode}, ${req.level}): ${session.nickname}`);
+      io.to(playerChannel(session.playerId)).emit(EV.matchFound, { roomId: room.id, mode: req.mode });
+      room.start();
+      deps.markDirty();
+      return { ok: true, data: { roomId: room.id } };
     });
 
     on(EV.queueLeave, 'queue', (_payload, session) => {

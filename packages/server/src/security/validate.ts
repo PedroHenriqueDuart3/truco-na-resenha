@@ -2,7 +2,7 @@
  * Validação estrita dos payloads recebidos. Nada que venha do cliente é confiável:
  * tudo é verificado quanto a tipo, tamanho e valores permitidos.
  */
-import { getMode, type ActionEnvelope, type GameModeId, type HelloRequest, type PlayerAction } from '@truco/shared';
+import { getMode, isBotLevel, type ActionEnvelope, type BotsStartRequest, type GameModeId, type HelloRequest, type PlayerAction } from '@truco/shared';
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isShortString = (v: unknown, max: number): v is string => typeof v === 'string' && v.length > 0 && v.length <= max;
@@ -65,4 +65,11 @@ export function parseChat(v: unknown): { scope: 'public' | 'team'; messageId: st
   if (!isObj(v) || !isShortString(v.messageId, 32)) return null;
   if (v.scope !== 'public' && v.scope !== 'team') return null;
   return { scope: v.scope, messageId: v.messageId };
+}
+
+export function parseBotsStart(v: unknown): BotsStartRequest | null {
+  if (!isObj(v)) return null;
+  const mode = getMode(v.mode);
+  if (!mode || !isBotLevel(v.level)) return null;
+  return { mode: mode.id, level: v.level };
 }
