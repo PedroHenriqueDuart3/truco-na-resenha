@@ -9,12 +9,12 @@ export function TrickArea({ view }: { view: PlayerView }) {
   const winnerSeat = finished ? view.lastTrick!.winnerSeat : null;
   const tied = finished && winnerSeat === null;
   const trickIndex = finished ? view.tricks.length - 1 : view.tricks.length;
-  const collectTo = winnerSeat !== null ? relPos(winnerSeat, view.mySeat) : 'none';
+  const collectTo = winnerSeat !== null ? relPos(winnerSeat, view.mySeat, view.players.length) : 'none';
 
   return (
     <div className={`trick ${finished ? `is-done collect-${collectTo}` : ''}`} aria-label="Cartas na mesa">
       {plays.map((p, order) => {
-        const pos = relPos(p.seat, view.mySeat);
+        const pos = relPos(p.seat, view.mySeat, view.players.length);
         const manilha = !!p.card && !p.covered && isManilha(p.card, view.vira);
         return (
           <div
