@@ -8,7 +8,7 @@
  *  - as cartas do parceiro SOMENTE na decisão da mão de onze (regra oficial).
  * Nunca o baralho, a mão dos adversários, nem cartas cobertas de terceiros.
  */
-import type { Avatar, GameModeId, HandCard, PlayerView, TablePlay } from '@truco/shared';
+import type { Avatar, BotLevelId, GameModeId, HandCard, PlayerView, TablePlay } from '@truco/shared';
 import type { TrucoMatch } from '../engine/TrucoMatch';
 import { teamOf, type PlayedCard, type Seat } from '../engine/types';
 
@@ -17,6 +17,8 @@ export interface SeatPlayer {
   nickname: string;
   avatar: Avatar;
   connected: boolean;
+  /** Nível do robô (assentos controlados pelo servidor). Ausente/null = pessoa. */
+  bot?: BotLevelId | null;
 }
 
 export interface ProjectionContext {
@@ -85,6 +87,7 @@ export function projectView(match: TrucoMatch, seat: Seat, ctx: ProjectionContex
       avatar: p.avatar,
       team: teamOf(i),
       connected: p.connected,
+      bot: p.bot ?? null,
       cardsInHand: r.hands[i].length,
       isDealer: r.dealer === i,
       isMao: r.mao === i,

@@ -20,6 +20,7 @@ import {
   type Signal,
 } from '@truco/shared';
 import type { Timings } from '../config';
+import { BotPlayer, type BotTalk } from '../bots/BotPlayer';
 import { TrucoMatch } from '../engine/TrucoMatch';
 import { cryptoRng } from '../engine/rng';
 import { teamOf, type ActionResult, type Seat } from '../engine/types';
@@ -51,6 +52,12 @@ export class GameRoom {
   private deadline: number | null = null;
   private disposed = false;
   private finishedNotified = false;
+  /** Robôs por assento (decidem com base apenas na própria visão). */
+  private readonly bots = new Map<Seat, BotPlayer>();
+  private botTimer: NodeJS.Timeout | null = null;
+  private botKey = '';
+  private advisedKey = '';
+  private talkTimers = new Set<NodeJS.Timeout>();
 
   constructor(
     readonly id: string,
@@ -63,10 +70,35 @@ export class GameRoom {
     readonly createdAt = Date.now(),
   ) {
     this.seats = seats.map((s) => ({ ...s }));
+    this.seats.forEach((s, seat) => {
+      if (s.bot) {
+        s.connected = true; // robôs nunca "caem"
+        this.bots.set(seat, new BotPlayer(seat, s.bot));
+      }
+    });
+  }
+
+  /** Assento de uma pessoa a partir da sessão. */
+  static seatFor(s: { playerId: string; nickname: string | null; avatar: SeatPlayer['avatar'] | null; socketId: string | null }): SeatPlayer {
+    return { playerId: s.playerId, nickname: s.nickname!, avatar: s.avatar!, connected: s.socketId !== null, bot: null };
+  }
+
+  isBot(seat: Seat): boolean {
+    return this.bots.has(seat);
+  }
+
+  /** Assentos ocupados por pessoas. */
+  private humanSeats(): Seat[] {
+    return this.seats.map((_, i) => i).filter((i) => !this.isBot(i));
+  }
+
+  /** Todas as pessoas já saíram ou estão desconectadas. */
+  private noHumansLeft(): boolean {
+    return this.humanSeats().every((i) => this.departed.has(this.seats[i].playerId) || !this.seats[i].connected);
   }
 
   static fromSnapshot(snap: RoomSnapshot, transport: RoomTransport, timings: Timings, hooks: RoomHooks): GameRoom {
-    const seats = snap.seats.map((s) => ({ ...s, connected: false }));
+    const seats = snap.seats.map((s) => ({ ...s, connected: !!s.bot }));
     const room = new GameRoom(snap.id, snap.mode, seats, new TrucoMatch(snap.match, cryptoRng), transport, timings, hooks, snap.createdAt);
     return room;
   }
@@ -142,9 +174,7 @@ export class GameRoom {
     // Força recálculo do prazo (desconectado = prazo curto).
     this.awaitingKey = '';
     this.afterChange();
-    if (this.finished && this.seats.every((s, i) => !s.connected || this.departed.has(this.seats[i].playerId))) {
-      this.scheduleDispose(5_000);
-    }
+    if (this.finished && this.noHumansLeft()) this.scheduleDispose(5_000);
   }
 
   /**
@@ -159,7 +189,7 @@ export class GameRoom {
       this.afterChange();
     }
     this.departed.add(playerId);
-    if (this.seats.every((s) => this.departed.has(s.playerId) || !s.connected)) this.scheduleDispose(1_000);
+    if (this.noHumansLeft()) this.scheduleDispose(1_000);
   }
 
   sendState(playerId: string): void {
@@ -192,6 +222,10 @@ export class GameRoom {
   halt(): void {
     this.disposed = true;
     this.clearTimers();
+    if (this.botTimer) clearTimeout(this.botTimer);
+    this.botTimer = null;
+    for (const t of this.talkTimers) clearTimeout(t);
+    this.talkTimers.clear();
     for (const t of this.graceTimers.values()) clearTimeout(t);
     this.graceTimers.clear();
     if (this.disposeTimer) clearTimeout(this.disposeTimer);
@@ -212,7 +246,7 @@ export class GameRoom {
 
   private broadcast(): void {
     this.seats.forEach((p, seat) => {
-      if (!this.departed.has(p.playerId)) this.transport.toPlayer(p.playerId, EV.state, this.viewFor(seat));
+      if (!this.isBot(seat) && !this.departed.has(p.playerId)) this.transport.toPlayer(p.playerId, EV.state, this.viewFor(seat));
     });
   }
 
@@ -220,7 +254,99 @@ export class GameRoom {
     if (this.disposed) return;
     this.schedule();
     this.broadcast();
+    this.driveBots();
     this.hooks.onChange?.(this);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Robôs                                                             */
+  /* ---------------------------------------------------------------- */
+
+  /** Robô que fica com a decisão. Numa decisão de dupla, o robô deixa a palavra com o parceiro humano. */
+  private botActorFor(awaiting: Seat[]): Seat | undefined {
+    return awaiting.find((seat) => this.isBot(seat) && !this.defersToHuman(seat, awaiting));
+  }
+
+  private defersToHuman(seat: Seat, awaiting: Seat[]): boolean {
+    return awaiting.some((o) => o !== seat && !this.isBot(o) && teamOf(o) === teamOf(seat) && this.seats[o].connected);
+  }
+
+  private driveBots(): void {
+    if (this.bots.size === 0 || this.disposed) return;
+    const s = this.match.state;
+    const views = new Map<Seat, ReturnType<GameRoom['viewFor']>>();
+    for (const [seat, bot] of this.bots) {
+      const view = this.viewFor(seat);
+      views.set(seat, view);
+      bot.observe(view);
+    }
+    if (s.phase !== 'playing' && s.phase !== 'maoDeOnzeDecision') {
+      if (this.botTimer) clearTimeout(this.botTimer);
+      this.botTimer = null;
+      this.botKey = '';
+      return;
+    }
+
+    // Sinal privado do robô para o parceiro humano, uma vez por mão.
+    for (const [seat, bot] of this.bots) {
+      if (!this.partnersOf(seat).some((p) => !this.isBot(p))) continue;
+      const talk = bot.handSignal(views.get(seat)!);
+      if (talk) this.talkLater(seat, talk, 700 + Math.random() * 900);
+    }
+
+    const awaiting = this.match.awaitingSeats();
+    const key = this.awaitingKey;
+    // Decisão da dupla com parceiro humano: o robô dá a opinião e espera.
+    for (const seat of awaiting) {
+      if (this.isBot(seat) && this.defersToHuman(seat, awaiting) && this.advisedKey !== key) {
+        this.advisedKey = key;
+        const talk = this.bots.get(seat)!.teamAdvice(views.get(seat)!);
+        if (talk) this.talkLater(seat, talk, 500 + Math.random() * 600);
+      }
+    }
+
+    const actor = this.botActorFor(awaiting);
+    if (actor === undefined) {
+      if (this.botTimer) clearTimeout(this.botTimer);
+      this.botTimer = null;
+      this.botKey = '';
+      return;
+    }
+    if (this.botTimer && this.botKey === key) return;
+    if (this.botTimer) clearTimeout(this.botTimer);
+    this.botKey = key;
+    const delay = this.timings.botThinkMs * (0.6 + Math.random() * 0.9);
+    this.botTimer = setTimeout(() => {
+      this.botTimer = null;
+      if (this.disposed || this.awaitingKey !== key) return;
+      this.botAct(actor);
+    }, delay);
+  }
+
+  /** O robô decide e age. Se a decisão falhar por qualquer motivo, cai na jogada automática. */
+  private botAct(seat: Seat): void {
+    const bot = this.bots.get(seat);
+    if (!bot || this.finished) return;
+    let ok = false;
+    try {
+      const action = bot.decide(this.viewFor(seat));
+      if (action) ok = this.match.apply(seat, action).ok;
+    } catch {
+      ok = false;
+    }
+    if (!ok) ok = this.match.autoAct(seat);
+    if (ok) this.afterChange();
+  }
+
+  private talkLater(seat: Seat, talk: BotTalk, ms: number): void {
+    const t = setTimeout(() => {
+      this.talkTimers.delete(t);
+      if (this.disposed || this.finished) return;
+      const id = this.seats[seat].playerId;
+      if (talk.kind === 'signal') this.handleSignal(id, talk.id);
+      else this.handleChat(id, 'team', talk.id);
+    }, ms);
+    this.talkTimers.add(t);
   }
 
   private clearTimers(): void {
@@ -273,6 +399,12 @@ export class GameRoom {
     this.actionTimer = setTimeout(() => {
       this.actionTimer = null;
       const seats = this.match.awaitingSeats();
+      // Robô que esperava o parceiro humano decide no lugar da jogada automática.
+      const bot = seats.find((x) => this.isBot(x));
+      if (bot !== undefined) {
+        this.botAct(bot);
+        return;
+      }
       // Prioriza agir por um jogador desconectado; senão, o primeiro aguardado.
       const actor = seats.find((x) => !this.seats[x].connected) ?? seats[0];
       if (actor !== undefined && this.match.autoAct(actor)) {

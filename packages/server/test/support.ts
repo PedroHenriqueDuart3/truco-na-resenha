@@ -12,6 +12,7 @@ export const FAST: Timings = {
   disconnectedTurnMs: 40,
   reconnectGraceMs: 3_000,
   finishedRoomTtlMs: 3_000,
+  botThinkMs: 5,
 };
 
 export async function startServer(opts: { timings?: Partial<Timings>; store?: SnapshotStore; rateLimitMultiplier?: number } = {}): Promise<{ server: GameServer; url: string }> {

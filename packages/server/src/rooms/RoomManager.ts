@@ -1,12 +1,14 @@
 import { randomBytes } from 'node:crypto';
-import type { GameModeId } from '@truco/shared';
+import { BOT_PERSONAS, getMode, type BotLevelId, type GameModeId } from '@truco/shared';
 import type { Timings } from '../config';
 import { TrucoMatch } from '../engine/TrucoMatch';
 import type { Rng } from '../engine/rng';
+import { shuffle } from '../engine/rng';
 import { drawSeats } from '../matchmaking/Matchmaker';
 import type { RoomSnapshot } from '../persistence/SnapshotStore';
 import type { Session, SessionManager } from '../sessions/SessionManager';
 import { GameRoom, type RoomTransport } from './GameRoom';
+import type { SeatPlayer } from './projection';
 
 export class RoomManager {
   private rooms = new Map<string, GameRoom>();
@@ -23,21 +25,42 @@ export class RoomManager {
     return id ? this.rooms.get(id) : undefined;
   }
 
-  /** Cria uma partida: sorteia os lugares (e portanto as duplas) e quem começa. */
+  /** Cria uma partida da fila pública: sorteia os lugares (e portanto as duplas) e quem começa. */
   create(mode: GameModeId, players: Session[]): GameRoom {
-    const id = randomBytes(6).toString('base64url');
     const seated = drawSeats(players, this.rng);
-    const match = TrucoMatch.create(this.rng, { playerCount: seated.length });
-    const room = new GameRoom(
-      id,
-      mode,
-      seated.map((s) => ({ playerId: s.playerId, nickname: s.nickname!, avatar: s.avatar!, connected: s.socketId !== null })),
-      match,
-      this.transport,
-      this.timings,
-      this.hooks(),
-    );
-    for (const s of seated) {
+    return this.createSeated(mode, seated.map((s) => GameRoom.seatFor(s)));
+  }
+
+  /**
+   * Partida contra robôs: a pessoa no assento 0, um robô parceiro (no 2x2) e robôs
+   * adversários, todos do mesmo nível. Os robôs são identificados na mesa.
+   */
+  createWithBots(mode: GameModeId, human: Session, level: BotLevelId): GameRoom {
+    const players = getMode(mode)?.players ?? 4;
+    const personas = this.botPersonas(players - 1);
+    const seats: SeatPlayer[] = [GameRoom.seatFor(human)];
+    for (let i = 1; i < players; i++) seats.push(RoomManager.botSeat(personas[i - 1], level));
+    return this.createSeated(mode, seats);
+  }
+
+  /** Sorteia nomes de robôs sem repetir. */
+  botPersonas(count: number) {
+    return shuffle(BOT_PERSONAS, this.rng).slice(0, count);
+  }
+
+  static botSeat(persona: { name: string; avatar: SeatPlayer['avatar'] }, level: BotLevelId): SeatPlayer {
+    return { playerId: `bot-${randomBytes(6).toString('base64url')}`, nickname: persona.name, avatar: persona.avatar, connected: true, bot: level };
+  }
+
+  /** Cria a partida com os assentos já definidos (fila, robôs ou mesa privada). */
+  createSeated(mode: GameModeId, seats: SeatPlayer[]): GameRoom {
+    const id = randomBytes(6).toString('base64url');
+    const match = TrucoMatch.create(this.rng, { playerCount: seats.length });
+    const room = new GameRoom(id, mode, seats, match, this.transport, this.timings, this.hooks());
+    for (const seat of seats) {
+      if (seat.bot) continue;
+      const s = this.sessions.getByPlayer(seat.playerId);
+      if (!s) continue;
       s.roomId = id;
       s.queuedMode = null;
       s.recentActionIds = [];
@@ -64,7 +87,7 @@ export class RoomManager {
 
   playingCount(): number {
     let n = 0;
-    for (const r of this.rooms.values()) if (!r.finished) n += r.seats.length;
+    for (const r of this.rooms.values()) if (!r.finished) n += r.seats.filter((s) => !s.bot).length;
     return n;
   }
 
@@ -79,6 +102,7 @@ export class RoomManager {
       onDispose: (room: GameRoom) => {
         this.rooms.delete(room.id);
         for (const seat of room.seats) {
+          if (seat.bot) continue;
           const s = this.sessions.getByPlayer(seat.playerId);
           if (s && s.roomId === room.id) s.roomId = null;
         }
