@@ -1,0 +1,23 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3001:3001"
+    environment:
+      REDIS_URL: redis://redis:6379
+      # CLIENT_ORIGIN: https://seu-dominio.com.br
+    depends_on:
+      - redis
+    restart: unless-stopped
+    stop_grace_period: 10s
+
+  # Guarda o snapshot das partidas: um reinício/deploy do app não derruba as mesas.
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "60", "1", "--appendonly", "no"]
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+
+volumes:
+  redis-data:
