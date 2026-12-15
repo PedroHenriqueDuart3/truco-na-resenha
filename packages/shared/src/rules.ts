@@ -43,7 +43,7 @@ export function nextBetValue(current: number, ladder: readonly number[] = DEFAUL
   return ladder[idx + 1];
 }
 
-export type GameModeId = 'paulista-2v2' | 'paulista-1v1';
+export type GameModeId = 'paulista-2v2' | 'paulista-3v3' | 'paulista-1v1';
 
 export interface GameModeInfo {
   id: GameModeId;
@@ -53,11 +53,15 @@ export interface GameModeInfo {
   enabled: boolean;
 }
 
-/** Modalidades. A arquitetura suporta outras; apenas 2x2 está habilitada nesta versão. */
+/** Modalidades disponíveis. Assentos pares formam um time e ímpares o outro. */
 export const GAME_MODES: readonly GameModeInfo[] = [
   { id: 'paulista-2v2', name: 'Truco Paulista 2x2', description: 'Duplas sorteadas, até 12 pontos', players: 4, enabled: true },
+  { id: 'paulista-3v3', name: 'Truco Paulista 3x3', description: 'Trios sorteados, até 12 pontos', players: 6, enabled: true },
   { id: 'paulista-1v1', name: 'Truco Paulista 1x1', description: 'Mano a mano, até 12 pontos', players: 2, enabled: true },
 ];
+
+/** Maior mesa entre as modalidades (limite para validar assentos). */
+export const MAX_SEATS = Math.max(...GAME_MODES.map((m) => m.players));
 
 export function getMode(id: unknown): GameModeInfo | undefined {
   return GAME_MODES.find((m) => m.id === id);

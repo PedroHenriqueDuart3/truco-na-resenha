@@ -5,7 +5,7 @@
  *  - as cartas do próprio jogador (ou placeholders ocultos na mão de ferro),
  *  - a contagem de cartas dos demais,
  *  - as cartas já abertas na mesa,
- *  - as cartas do parceiro SOMENTE na decisão da mão de onze (regra oficial).
+ *  - as cartas dos parceiros SOMENTE na decisão da mão de onze (regra oficial).
  * Nunca o baralho, a mão dos adversários, nem cartas cobertas de terceiros.
  */
 import type { Avatar, BotLevelId, GameModeId, HandCard, PlayerView, TablePlay } from '@truco/shared';
@@ -41,14 +41,14 @@ export function projectView(match: TrucoMatch, seat: Seat, ctx: ProjectionContex
   const s = match.state;
   const r = s.round;
   const myTeam = teamOf(seat);
-  const partner = (seat + 2) % s.playerCount;
+  const partners = s.round.hands.map((_, i) => i).filter((i) => i !== seat && teamOf(i) === myTeam);
 
   const myHand: HandCard[] =
     r.kind === 'maoDeFerro'
       ? r.hands[seat].map((_, i) => ({ id: `x${i}`, card: null }))
       : r.hands[seat].map((c) => ({ id: c.id, card: { ...c } }));
 
-  const showPartner = s.phase === 'maoDeOnzeDecision' && r.onzeTeam === myTeam && s.playerCount === 4;
+  const showPartner = s.phase === 'maoDeOnzeDecision' && r.onzeTeam === myTeam && partners.length > 0;
 
   const lastTrick =
     s.phase === 'trickEnd' && r.tricks.length > 0
@@ -105,7 +105,7 @@ export function projectView(match: TrucoMatch, seat: Seat, ctx: ProjectionContex
     awaiting: match.awaitingSeats(),
     deadline: ctx.deadline,
     myHand,
-    partnerHand: showPartner ? r.hands[partner].map((c) => ({ ...c })) : null,
+    partnerHands: showPartner ? partners.map((p) => ({ seat: p, cards: r.hands[p].map((c) => ({ ...c })) })) : null,
     table: s.phase === 'trickEnd' ? [] : projectPlays(r.current.plays, seat),
     tricks: r.tricks.map((t) => ({ winnerTeam: t.winnerTeam, winnerSeat: t.winnerSeat })),
     lastTrick,

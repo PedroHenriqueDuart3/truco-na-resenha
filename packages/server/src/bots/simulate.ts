@@ -3,7 +3,7 @@
  *
  * Só usa informação legítima da visão do robô: as próprias cartas, a vira, as
  * cartas abertas na mesa, as que ele lembra de vazas anteriores e — apenas na
- * decisão da mão de onze — as cartas do parceiro. As cartas desconhecidas são
+ * decisão da mão de onze — as cartas dos parceiros. As cartas desconhecidas são
  * sorteadas entre as que ainda podem estar com os outros.
  */
 import { cardPower, COVERED_POWER, createDeck, type Card, type PlayerView, type Seat, type TeamId } from '@truco/shared';
@@ -99,7 +99,8 @@ export class HandSimulator {
   private readonly me: Seat;
   private readonly myHand: Card[];
   private readonly pool: Card[];
-  private readonly knownPartner: Card[] | null;
+  /** Mãos dos parceiros, conhecidas só na decisão da mão de onze. */
+  private readonly knownHands = new Map<Seat, Card[]>();
   private readonly counts: number[];
 
   constructor(
@@ -110,14 +111,13 @@ export class HandSimulator {
     this.n = view.players.length;
     this.me = view.mySeat;
     this.myHand = view.myHand.map((h) => h.card).filter((c): c is Card => c !== null);
-    const partner = (this.me + 2) % this.n;
-    this.knownPartner = this.n === 4 && view.partnerHand ? view.partnerHand.map((c) => ({ ...c })) : null;
+    for (const p of view.partnerHands ?? []) this.knownHands.set(p.seat, p.cards);
 
     const known = new Set<string>([view.vira.id, ...this.myHand.map((c) => c.id), ...seen]);
     for (const p of view.table) if (p.card) known.add(p.card.id);
-    if (this.knownPartner) for (const c of this.knownPartner) known.add(c.id);
+    for (const cards of this.knownHands.values()) for (const c of cards) known.add(c.id);
     this.pool = createDeck().filter((c) => !known.has(c.id));
-    this.counts = view.players.map((p, seat) => (seat === this.me ? 0 : seat === partner && this.knownPartner ? 0 : p.cardsInHand));
+    this.counts = view.players.map((p, seat) => (seat === this.me || this.knownHands.has(seat) ? 0 : p.cardsInHand));
 
     if (options.readOpponents) {
       const myTeam = teamOf(this.me);
@@ -161,7 +161,7 @@ export class HandSimulator {
     let k = 0;
     for (let seat = 0; seat < n; seat++) {
       if (seat === me) hands.push(this.myHand.map((c) => cardPower(c, vira)));
-      else if (this.knownPartner && seat === (me + 2) % n) hands.push(this.knownPartner.map((c) => cardPower(c, vira)));
+      else if (this.knownHands.has(seat)) hands.push(this.knownHands.get(seat)!.map((c) => cardPower(c, vira)));
       else {
         const h: number[] = [];
         for (let j = 0; j < this.counts[seat] && k < deck.length; j++) h.push(cardPower(deck[k++], vira));
