@@ -171,7 +171,7 @@ export function GameScreen() {
 
       {confirmLeave && (
         <Modal title="Sair da partida?" onClose={() => setConfirmLeave(false)}>
-          <p>{view.phase === 'finished' ? 'A partida já acabou.' : solo ? 'Se você sair agora, perde a partida por abandono (W.O.).' : 'Se você sair agora, sua dupla perde a partida por abandono (W.O.).'}</p>
+          <p>{view.phase === 'finished' ? 'A partida já acabou.' : (solo ? 'Se você sair agora, perde a partida por abandono (W.O.).' : 'Se você sair agora, sua dupla perde a partida por abandono (W.O.).') + (useGame.getState().table ? ' Você volta para o lobby da mesa.' : '')}</p>
           <div className="modal__actions">
             <button type="button" className="btn btn--ghost" onClick={() => setConfirmLeave(false)}>Continuar jogando</button>
             <button type="button" className="btn btn--red" onClick={() => void leaveGame()}>Sair</button>
