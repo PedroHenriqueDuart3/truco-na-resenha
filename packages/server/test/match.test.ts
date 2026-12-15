@@ -218,10 +218,10 @@ describe('Mão de onze', () => {
     expect(m.state.phase).toBe('maoDeOnzeDecision');
     expect(m.state.round.kind).toBe('maoDeOnze');
     const ctx = { roomId: 'r', mode: 'paulista-2v2' as const, players: [0, 1, 2, 3].map((i) => ({ playerId: `p${i}`, nickname: `J${i}`, avatar: '🤠' as const, connected: true })), deadline: null, now: 0 };
-    expect(projectView(m, 0, ctx).partnerHand?.map((x) => x.id)).toEqual(['Ac', 'Jc', '7c']);
-    expect(projectView(m, 2, ctx).partnerHand?.map((x) => x.id)).toEqual(['3o', '2o', '4o']);
-    expect(projectView(m, 1, ctx).partnerHand).toBeNull();
-    expect(projectView(m, 3, ctx).partnerHand).toBeNull();
+    expect(projectView(m, 0, ctx).partnerHands?.map((p) => [p.seat, ...p.cards.map((x) => x.id)])).toEqual([[2, 'Ac', 'Jc', '7c']]);
+    expect(projectView(m, 2, ctx).partnerHands?.map((p) => [p.seat, ...p.cards.map((x) => x.id)])).toEqual([[0, '3o', '2o', '4o']]);
+    expect(projectView(m, 1, ctx).partnerHands).toBeNull();
+    expect(projectView(m, 3, ctx).partnerHands).toBeNull();
     // adversários não decidem; ninguém joga antes da decisão
     expect(m.apply(1, { type: 'maoDeOnze', decision: 'play' })).toMatchObject({ ok: false });
     expect(m.apply(0, { type: 'play', cardId: '3o' })).toMatchObject({ ok: false });
