@@ -829,6 +829,8 @@
   position: absolute;
   z-index: 41;
   padding: 10px;
+  /* Legível mesmo sobre o aviso de truco e em aparelho sem desfoque. */
+  background: rgba(18, 12, 8, 0.93);
   animation: pop-in 0.18s ease-out;
 }
 .popover--signals,
