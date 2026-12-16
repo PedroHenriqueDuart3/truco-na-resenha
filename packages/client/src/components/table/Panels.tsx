@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { PUBLIC_MESSAGES, SIGNALS, TEAM_MESSAGES } from '@truco/shared';
 import { sendChat, sendSignal } from '../../net/actions';
+import { SuitMark } from '../cards/SuitIcon';
 import { Icon, SignalIcon } from '../icons';
 
 /** Painel de sinais privados (só o parceiro recebe). */
@@ -26,7 +27,9 @@ export function SignalsPanel({ onClose, trio = false }: { onClose: () => void; t
           >
             <SignalIcon id={s.id} className="signals__icon" />
             <span className="signals__name">{s.gesture}</span>
-            <span className="signals__meaning">{s.meaning}</span>
+            <span className="signals__meaning">
+              {s.meaning} {s.suit && <SuitMark suit={s.suit} />}
+            </span>
           </button>
         ))}
       </div>

@@ -51,6 +51,30 @@ const NEUTRAL = [
   ['Kp', 'Qp', '5p'],
 ];
 
+describe('Sinal do robô para o parceiro', () => {
+  // Vira 5♦: as manilhas são os 6.
+  const signalWith = (hand: string[]) => {
+    const others = [['3e', '2e', '4e'], ['Ac', 'Jc', '7c'], ['Kp', 'Qp', '5p']];
+    const m = rigged({ hands: [hand, ...others], vira: '5o', dealer: 3 });
+    const view = viewOf(m, 0, seatsFor(['mestre', null, null, null]));
+    return new BotPlayer(0, 'mestre', seededRand(5)).handSignal(view)?.id;
+  };
+
+  it.each([
+    ['zap', '6p', 'piscar'],
+    ['copas', '6c', 'sobrancelha'],
+    ['espadas', '6e', 'bochecha'],
+    ['pica-fumo', '6o', 'lingua'],
+  ])('%s usa o gesto combinado', (_nome, card, signal) => {
+    expect(signalWith(['4c', card, '5c'])).toBe(signal);
+  });
+
+  it('com duas manilhas avisa a maior; sem manilha não usa gesto de manilha', () => {
+    expect(signalWith(['6o', '4c', '6c'])).toBe('sobrancelha');
+    expect(['careta', 'sorriso', undefined]).toContain(signalWith(['4c', '5c', '4p']));
+  });
+});
+
 describe('Simulação da mão', () => {
   it('três manilhas valem quase vitória certa; três cartas fracas, quase derrota', () => {
     const strong = rigged({ hands: [['6p', '6c', '6e'], ...NEUTRAL.slice(1)], vira: '5o', dealer: 3 });

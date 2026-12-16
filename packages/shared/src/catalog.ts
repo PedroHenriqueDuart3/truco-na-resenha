@@ -3,6 +3,8 @@
  * O servidor só aceita IDs presentes aqui — nunca texto livre.
  */
 
+import type { Suit } from './cards';
+
 export const AVATARS = ['🤠', '😎', '🃏', '🤡', '🐸', '🦊', '👑', '🔥', '🐔', '🦜', '🐶', '🧉'] as const;
 export type Avatar = (typeof AVATARS)[number];
 
@@ -10,7 +12,7 @@ export function isAvatar(value: unknown): value is Avatar {
   return typeof value === 'string' && (AVATARS as readonly string[]).includes(value);
 }
 
-export type SignalId = 'piscar' | 'sobrancelha' | 'careta' | 'lingua' | 'sorriso' | 'duvida' | 'aceno';
+export type SignalId = 'piscar' | 'sobrancelha' | 'bochecha' | 'lingua' | 'careta' | 'sorriso' | 'duvida' | 'aceno';
 
 /** Sinal privado entre parceiros (ver docs/REGRAS.md › Sinais). O desenho de cada um fica no cliente. */
 export interface SignalDef {
@@ -19,19 +21,29 @@ export interface SignalDef {
   gesture: string;
   /** Significado combinado. */
   meaning: string;
+  /** Manilha que o gesto anuncia, quando for o caso. */
+  suit?: Suit;
   /** Nome da animação CSS usada no avatar do parceiro. */
-  animation: 'wink' | 'brow' | 'grimace' | 'tongue' | 'smile' | 'doubt' | 'wave';
+  animation: 'wink' | 'brow' | 'grimace' | 'cheek' | 'tongue' | 'smile' | 'doubt' | 'wave';
 }
 
 export const SIGNALS: readonly SignalDef[] = [
-  { id: 'piscar', gesture: 'Piscar', meaning: 'Tenho manilha', animation: 'wink' },
-  { id: 'sobrancelha', gesture: 'Levantar a sobrancelha', meaning: 'Tenho carta forte', animation: 'brow' },
+  // Sinais clássicos das quatro manilhas, da mais forte para a mais fraca.
+  { id: 'piscar', gesture: 'Piscada', meaning: 'Zap', suit: 'paus', animation: 'wink' },
+  { id: 'sobrancelha', gesture: 'Levantar a sobrancelha', meaning: 'Copas', suit: 'copas', animation: 'brow' },
+  { id: 'bochecha', gesture: 'Língua na bochecha', meaning: 'Espadas', suit: 'espadas', animation: 'cheek' },
+  { id: 'lingua', gesture: 'Língua pra fora', meaning: 'Pica-fumo', suit: 'ouros', animation: 'tongue' },
+  // Outros recados para o time.
   { id: 'careta', gesture: 'Careta', meaning: 'Estou com cartas fracas', animation: 'grimace' },
-  { id: 'lingua', gesture: 'Mostrar a língua', meaning: 'Minha mão é interessante', animation: 'tongue' },
   { id: 'sorriso', gesture: 'Sorrir', meaning: 'Estou confiante', animation: 'smile' },
   { id: 'duvida', gesture: 'Cara de dúvida', meaning: 'Preciso de ajuda', animation: 'doubt' },
   { id: 'aceno', gesture: 'Acenar', meaning: 'Pronto para aumentar', animation: 'wave' },
 ];
+
+/** Sinal que anuncia a manilha daquele naipe. */
+export function signalForManilha(suit: Suit): SignalDef {
+  return SIGNALS.find((s) => s.suit === suit)!;
+}
 
 export function getSignal(id: unknown): SignalDef | undefined {
   return SIGNALS.find((s) => s.id === id);

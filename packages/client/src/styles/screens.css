@@ -728,7 +728,7 @@ fieldset {
   min-height: 30px;
   padding: 3px 0 3px 38px;
 }
-.help__signals .ico {
+.help__signals .ico:not(.suit-mark) {
   position: absolute;
   left: 0;
   top: 0;

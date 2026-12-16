@@ -23,6 +23,15 @@ export function SuitShape({ suit }: { suit: Suit }) {
   }
 }
 
+/** Naipe no meio do texto, do tamanho da letra (o caractere vira emoji em alguns celulares). */
+export function SuitMark({ suit }: { suit: Suit }) {
+  return (
+    <svg viewBox="0 0 100 100" className="ico suit-mark" aria-hidden="true" fill={suit === 'copas' || suit === 'ouros' ? '#ff7a6e' : 'currentColor'}>
+      <SuitShape suit={suit} />
+    </svg>
+  );
+}
+
 export function SuitIcon({ suit, size = 16, className }: { suit: Suit; size?: number; className?: string }) {
   return (
     <svg viewBox="0 0 100 100" width={size} height={size} className={className} aria-hidden="true" fill="currentColor">

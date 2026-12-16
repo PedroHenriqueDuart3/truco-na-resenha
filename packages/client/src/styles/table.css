@@ -533,6 +533,7 @@
 .anim-wink .bubble__icon { animation: sig-wink 0.9s ease-in-out 2; }
 .anim-brow .bubble__icon { animation: sig-brow 0.5s ease-in-out 3; }
 .anim-grimace .bubble__icon { animation: sig-shake 0.4s ease-in-out 4; }
+.anim-cheek .bubble__icon { animation: sig-pulse 0.6s ease-in-out 3; }
 .anim-tongue .bubble__icon { animation: sig-wiggle 0.5s ease-in-out 3; }
 .anim-smile .bubble__icon { animation: sig-pulse 0.6s ease-in-out 3; }
 .anim-doubt .bubble__icon { animation: sig-tilt 0.9s ease-in-out 2; }
