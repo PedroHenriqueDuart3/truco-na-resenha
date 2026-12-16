@@ -130,6 +130,20 @@ const SIGNAL_ART: Record<SignalId, ReactNode> = {
       <path d="m9.4 22.4 2.2-2.2 2.2 2.2 2.2-2.2 2.2 2.2 2.2-2.2 2.2 2.2" {...line} />
     </Face>
   ),
+  bochecha: (
+    // A língua empurra a bochecha, que estufa para fora do contorno do rosto.
+    <g transform="translate(-1.6 0)">
+      <circle cx="27.6" cy="20.2" r="5.9" fill="#c47f16" />
+      <Face>
+        <Eye x={10.4} y={12.4} />
+        <Eye x={20.6} y={12.4} />
+        <path d="M8.8 20.6q4.4 1.8 9-.2" {...line} />
+      </Face>
+      <circle cx="27.4" cy="19.6" r="5.5" fill="#ffc650" />
+      <ellipse cx="27.6" cy="19.6" rx="3.5" ry="3.2" fill="#ff8f6b" opacity="0.75" />
+      <path d="M21.8 15.8q-2.2 3.8 0 7.6" {...line} />
+    </g>
+  ),
   lingua: (
     <Face>
       <Eye x={11} y={12.8} />

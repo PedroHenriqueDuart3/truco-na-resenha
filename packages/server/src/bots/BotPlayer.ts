@@ -3,7 +3,7 @@
  * que um humano naquele lugar receberia. Nunca acessa o estado completo da partida,
  * então não "trapaceia": não vê cartas de adversários nem do parceiro.
  */
-import { cardPower, type BotLevelId, type PlayerAction, type PlayerView, type Seat, type TeamId } from '@truco/shared';
+import { cardPower, isManilha, signalForManilha, type BotLevelId, type PlayerAction, type PlayerView, type Seat, type TeamId } from '@truco/shared';
 import { BOT_PROFILES, type BotProfile } from './profiles';
 import { HandSimulator, policyIndex, type Candidate, type Rand } from './simulate';
 
@@ -145,10 +145,11 @@ export class BotPlayer {
     if (!this.profile.talks || view.handNumber === this.signaledHand) return null;
     if (view.handKind === 'maoDeFerro' || view.myHand.length < 3 || view.myHand.some((h) => h.card === null)) return null;
     this.signaledHand = view.handNumber;
-    const manilhas = view.myHand.filter((h) => cardPower(h.card!, view.vira) >= 10).length;
-    if (manilhas > 0) return { kind: 'signal', id: 'piscar' };
+    // Com mais de uma manilha, avisa a maior.
+    const best = view.myHand.map((h) => h.card!).sort((a, b) => cardPower(b, view.vira) - cardPower(a, view.vira))[0];
+    if (isManilha(best, view.vira)) return { kind: 'signal', id: signalForManilha(best.suit).id };
     const p = this.estimate(view, Math.max(30, this.profile.samples / 2));
-    if (p > 0.62) return { kind: 'signal', id: 'sobrancelha' };
+    if (p > 0.62) return { kind: 'signal', id: 'sorriso' };
     if (p < 0.3) return { kind: 'signal', id: 'careta' };
     return null;
   }

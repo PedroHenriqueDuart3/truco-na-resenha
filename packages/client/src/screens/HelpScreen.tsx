@@ -1,19 +1,12 @@
 import { makeCard, RANKS, SIGNALS, type Rank, type Suit } from '@truco/shared';
 import { PlayingCard } from '../components/cards/PlayingCard';
-import { SuitShape } from '../components/cards/SuitIcon';
+import { SuitMark } from '../components/cards/SuitIcon';
 import { Icon, SignalIcon } from '../components/icons';
 import { useGame } from '../store/useGame';
 
 const COMMON_ORDER: Rank[] = [...RANKS].reverse(); // 3 → 4
 const MANILHA_ORDER: Suit[] = ['paus', 'copas', 'espadas', 'ouros'];
 const MANILHA_NAMES: Record<Suit, string> = { paus: 'Zap', copas: 'Copas', espadas: 'Espadilha', ouros: 'Pica-fumo' };
-
-/** Naipe desenhado (o caractere vira emoji em alguns celulares). */
-const SuitMark = ({ suit }: { suit: Suit }) => (
-  <svg viewBox="0 0 100 100" className="ico" aria-hidden="true" fill={suit === 'copas' || suit === 'ouros' ? '#ff7a6e' : 'currentColor'}>
-    <SuitShape suit={suit} />
-  </svg>
-);
 
 export function HelpScreen() {
   const close = () => useGame.getState().set({ helpOpen: false });
@@ -117,13 +110,13 @@ export function HelpScreen() {
           <h2>Sinais</h2>
           <p>
             Toque em <strong>Sinais</strong> para mandar um gesto <strong>só para o seu time</strong> — os adversários não veem nada.
-            Os sinais são opcionais e não revelam suas cartas: é você quem decide o que quer dizer.
+            Os quatro primeiros dizem qual manilha você tem. O jogo não confere se é verdade: vale blefar até com o parceiro.
           </p>
           <ul className="help__signals">
             {SIGNALS.map((s) => (
               <li key={s.id}>
                 <SignalIcon id={s.id} />
-                <strong>{s.gesture}</strong> — {s.meaning}
+                <strong>{s.gesture}</strong> = {s.meaning} {s.suit && <SuitMark suit={s.suit} />}
               </li>
             ))}
           </ul>
