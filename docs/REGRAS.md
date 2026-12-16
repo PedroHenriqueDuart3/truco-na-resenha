@@ -100,13 +100,13 @@ que quer comunicar (inclusive blefar). Os adversários não recebem nenhum event
 
 | Gesto | Significado combinado |
 |---|---|
-| 😉 Piscar | Tenho manilha |
-| 🤨 Levantar a sobrancelha | Tenho carta forte |
-| 😖 Careta | Estou com cartas fracas |
-| 😛 Mostrar a língua | Minha mão é interessante |
-| 😁 Sorrir | Estou confiante |
-| 🤔 Cara de dúvida | Preciso de ajuda |
-| 👋 Acenar | Pronto para aumentar |
+| Piscar | Tenho manilha |
+| Levantar a sobrancelha | Tenho carta forte |
+| Careta | Estou com cartas fracas |
+| Mostrar a língua | Minha mão é interessante |
+| Sorrir | Estou confiante |
+| Cara de dúvida | Preciso de ajuda |
+| Acenar | Pronto para aumentar |
 
 Para alterar, edite `SIGNALS` em `packages/shared/src/catalog.ts` (cliente e servidor usam o mesmo catálogo).
 
@@ -146,10 +146,10 @@ Eles só conhecem o que um jogador naquele lugar veria.
 
 | Nível | Como joga |
 |---|---|
-| 🥉 Bronze | Joga cartas a esmo com frequência, aceita pedido com mão ruim e quase nunca pede truco. |
-| 🥇 Ouro | Conhece o básico, mas pede truco "no escuro" e corre com facilidade. |
-| 💿 Platina | Economiza cartas (ganha com a menor carta suficiente) e lembra o que já saiu. |
-| 💎 Diamante | Escolhe cada carta por simulação e leva o placar em conta. |
-| 🎓 Mestre | Lê os pedidos dos adversários e blefa depois da primeira vaza. |
-| ⚔️ Elite | Como o Mestre, com mais simulações e quase sem erros. |
-| 👹 Desafiante | Sem ruído nem descuido: o máximo de simulações a cada decisão. |
+| Bronze | Joga cartas a esmo com frequência, aceita pedido com mão ruim e quase nunca pede truco. |
+| Ouro | Conhece o básico, mas pede truco "no escuro" e corre com facilidade. |
+| Platina | Economiza cartas (ganha com a menor carta suficiente) e lembra o que já saiu. |
+| Diamante | Escolhe cada carta por simulação e leva o placar em conta. |
+| Mestre | Lê os pedidos dos adversários e blefa depois da primeira vaza. |
+| Elite | Como o Mestre, com mais simulações e quase sem erros. |
+| Desafiante | Sem ruído nem descuido: o máximo de simulações a cada decisão. |
