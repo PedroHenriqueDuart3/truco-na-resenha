@@ -1,13 +1,16 @@
 import { useState } from 'react';
 import { PUBLIC_MESSAGES, SIGNALS, TEAM_MESSAGES } from '@truco/shared';
 import { sendChat, sendSignal } from '../../net/actions';
+import { Icon, SignalIcon } from '../icons';
 
 /** Painel de sinais privados (só o parceiro recebe). */
 export function SignalsPanel({ onClose, trio = false }: { onClose: () => void; trio?: boolean }) {
   return (
     <div className="popover popover--signals panel" role="dialog" aria-label={trio ? 'Sinais para os parceiros' : 'Sinais para o parceiro'}>
       <header className="popover__head">
-        <strong>🤫 Sinais</strong>
+        <strong className="with-ico">
+          <SignalIcon id="piscar" /> Sinais
+        </strong>
         <small>{trio ? 'Só os seus parceiros veem' : 'Só o seu parceiro vê'}</small>
       </header>
       <div className="signals__grid">
@@ -21,7 +24,7 @@ export function SignalsPanel({ onClose, trio = false }: { onClose: () => void; t
               onClose();
             }}
           >
-            <span className="signals__emoji">{s.emoji}</span>
+            <SignalIcon id={s.id} className="signals__icon" />
             <span className="signals__name">{s.gesture}</span>
             <span className="signals__meaning">{s.meaning}</span>
           </button>
@@ -39,11 +42,11 @@ export function ChatPanel({ onClose, teamChat = true, trio = false }: { onClose:
     <div className="popover popover--chat panel" role="dialog" aria-label="Falas">
       <div className="chat__tabs" role="tablist">
         <button type="button" role="tab" aria-selected={tab === 'public'} className={tab === 'public' ? 'is-active' : ''} onClick={() => setTab('public')}>
-          📢 Mesa
+          <Icon name="megaphone" /> Mesa
         </button>
         {teamChat && (
           <button type="button" role="tab" aria-selected={tab === 'team'} className={tab === 'team' ? 'is-active' : ''} onClick={() => setTab('team')}>
-            🔒 {trio ? 'Trio' : 'Dupla'}
+            <Icon name="lock" /> {trio ? 'Trio' : 'Dupla'}
           </button>
         )}
       </div>

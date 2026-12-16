@@ -10,10 +10,11 @@ export function isAvatar(value: unknown): value is Avatar {
   return typeof value === 'string' && (AVATARS as readonly string[]).includes(value);
 }
 
-/** Sinal privado entre parceiros (ver docs/REGRAS.md › Sinais). */
+export type SignalId = 'piscar' | 'sobrancelha' | 'careta' | 'lingua' | 'sorriso' | 'duvida' | 'aceno';
+
+/** Sinal privado entre parceiros (ver docs/REGRAS.md › Sinais). O desenho de cada um fica no cliente. */
 export interface SignalDef {
-  id: string;
-  emoji: string;
+  id: SignalId;
   /** Nome do gesto. */
   gesture: string;
   /** Significado combinado. */
@@ -23,13 +24,13 @@ export interface SignalDef {
 }
 
 export const SIGNALS: readonly SignalDef[] = [
-  { id: 'piscar', emoji: '😉', gesture: 'Piscar', meaning: 'Tenho manilha', animation: 'wink' },
-  { id: 'sobrancelha', emoji: '🤨', gesture: 'Levantar a sobrancelha', meaning: 'Tenho carta forte', animation: 'brow' },
-  { id: 'careta', emoji: '😖', gesture: 'Careta', meaning: 'Estou com cartas fracas', animation: 'grimace' },
-  { id: 'lingua', emoji: '😛', gesture: 'Mostrar a língua', meaning: 'Minha mão é interessante', animation: 'tongue' },
-  { id: 'sorriso', emoji: '😁', gesture: 'Sorrir', meaning: 'Estou confiante', animation: 'smile' },
-  { id: 'duvida', emoji: '🤔', gesture: 'Cara de dúvida', meaning: 'Preciso de ajuda', animation: 'doubt' },
-  { id: 'aceno', emoji: '👋', gesture: 'Acenar', meaning: 'Pronto para aumentar', animation: 'wave' },
+  { id: 'piscar', gesture: 'Piscar', meaning: 'Tenho manilha', animation: 'wink' },
+  { id: 'sobrancelha', gesture: 'Levantar a sobrancelha', meaning: 'Tenho carta forte', animation: 'brow' },
+  { id: 'careta', gesture: 'Careta', meaning: 'Estou com cartas fracas', animation: 'grimace' },
+  { id: 'lingua', gesture: 'Mostrar a língua', meaning: 'Minha mão é interessante', animation: 'tongue' },
+  { id: 'sorriso', gesture: 'Sorrir', meaning: 'Estou confiante', animation: 'smile' },
+  { id: 'duvida', gesture: 'Cara de dúvida', meaning: 'Preciso de ajuda', animation: 'doubt' },
+  { id: 'aceno', gesture: 'Acenar', meaning: 'Pronto para aumentar', animation: 'wave' },
 ];
 
 export function getSignal(id: unknown): SignalDef | undefined {

@@ -242,7 +242,7 @@ export function startConnection() {
     if (!def) return;
     playSound('signal');
     if (useGame.getState().settings.vibration) vibrate(25);
-    useGame.getState().addBubble({ seat: s.fromSeat, kind: 'signal', text: def.meaning, emoji: def.emoji, animation: def.animation }, 3400);
+    useGame.getState().addBubble({ seat: s.fromSeat, kind: 'signal', text: def.meaning, signalId: def.id, animation: def.animation }, 3400);
   });
   socket.on(EV.chat, (m: ChatMessage) => {
     const def = getQuickMessage(m.scope, m.messageId);

@@ -3,7 +3,7 @@
  * da visão enviada pelo servidor; o cliente nunca o altera por conta própria.
  */
 import { create } from 'zustand';
-import { tableIdFromPath, type Avatar, type BotLevelId, type GameModeId, type PlayerView, type PrivateTableView, type QueueStatus, type ServerStats, type TablePeek } from '@truco/shared';
+import { tableIdFromPath, type Avatar, type BotLevelId, type GameModeId, type PlayerView, type PrivateTableView, type QueueStatus, type ServerStats, type SignalId, type TablePeek } from '@truco/shared';
 
 export type Screen = 'home' | 'queue' | 'lobby' | 'game' | 'result';
 
@@ -20,7 +20,7 @@ export interface Bubble {
   seat: number;
   kind: 'public' | 'team' | 'signal' | 'system';
   text: string;
-  emoji?: string;
+  signalId?: SignalId;
   animation?: string;
   tone?: string;
 }

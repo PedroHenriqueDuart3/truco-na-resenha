@@ -3,13 +3,14 @@ import { getBotLevel, type PublicPlayer } from '@truco/shared';
 import type { SeatPos } from '../../lib/seats';
 import { serverNow, useGame, type Bubble } from '../../store/useGame';
 import { PlayingCard } from '../cards/PlayingCard';
+import { Icon, LevelBadge, SignalIcon } from '../icons';
 
 interface Props {
   player: PublicPlayer;
   pos: SeatPos;
   isMe: boolean;
   isPartner: boolean;
-  /** Mesa cheia (3x3): a etiqueta do robô mostra só o emoji do nível. */
+  /** Mesa cheia (3x3): a etiqueta do robô mostra só o escudo do nível. */
   compact?: boolean;
   active: boolean;
   deadline: number | null;
@@ -50,15 +51,15 @@ function SeatBubble({ bubble }: { bubble: Bubble }) {
   if (bubble.kind === 'signal') {
     return (
       <div className={`bubble bubble--signal anim-${bubble.animation}`} role="status">
-        <span className="bubble__emoji">{bubble.emoji}</span>
+        {bubble.signalId && <SignalIcon id={bubble.signalId} className="bubble__icon" />}
         <span className="bubble__text">{bubble.text}</span>
-        <span className="bubble__lock">só você vê 🤫</span>
+        <span className="bubble__lock"><Icon name="lock" /> só você vê</span>
       </div>
     );
   }
   return (
     <div className={`bubble bubble--${bubble.kind} ${bubble.tone ? `tone-${bubble.tone}` : ''}`} role="status">
-      {bubble.kind === 'team' && <span className="bubble__lock">🔒 só o time</span>}
+      {bubble.kind === 'team' && <span className="bubble__lock"><Icon name="lock" /> só o time</span>}
       <span className="bubble__text">{bubble.text}</span>
     </div>
   );
@@ -79,18 +80,21 @@ export function PlayerSeat({ player, pos, isMe, isPartner, compact, active, dead
         {player.isMao && <span className="seat__mao" title="Primeiro a jogar nesta mão">MÃO</span>}
         {bot && (
           <span className="seat__bot" title={`Robô nível ${bot.name}`} aria-label={`Robô nível ${bot.name}`}>
-            🤖
+            <Icon name="bot" />
           </span>
         )}
         {!player.connected && (
           <span className="seat__offline" title="Desconectado">
-            📡
+            <Icon name="offline" />
           </span>
         )}
       </div>
       <div className="seat__plate">
         <span className="seat__name">{isMe ? 'Você' : player.nickname}</span>
-        <span className="seat__tag">{isMe ? player.nickname : bot ? compact ? `${bot.emoji} ${role}` : `${bot.emoji} ${bot.name} · ${role}` : role}</span>
+        <span className="seat__tag">
+          {bot && !isMe && <LevelBadge level={bot.id} />}
+          {isMe ? player.nickname : role}
+        </span>
       </div>
       {cardsShown > 0 && (
         <div className="seat__cards" key={`mao-${handKey}`} aria-label={`${cardsShown} cartas`}>

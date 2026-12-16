@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { teamLabel } from '@truco/shared';
+import { BotMark } from '../components/icons';
 import { backToTable, leaveGame, leaveTable, playAgain } from '../net/actions';
 import { betName } from '../lib/seats';
 import { useGame } from '../store/useGame';
@@ -65,8 +66,12 @@ export function ResultScreen() {
               <span className="result__players">
                 {view.players
                   .filter((p) => p.team === team)
-                  .map((p) => `${p.avatar} ${p.nickname}${p.bot ? ' 🤖' : ''}`)
-                  .join('  ·  ')}
+                  .map((p) => (
+                    <span key={p.seat}>
+                      {p.avatar} {p.nickname}
+                      {p.bot && <BotMark />}
+                    </span>
+                  ))}
               </span>
             </div>
           ))}
@@ -88,7 +93,7 @@ export function ResultScreen() {
               const p = view.players[s.seat];
               return (
                 <tr key={s.seat} className={`team-${p.team}`}>
-                  <td><span className="result__dot" />{p.avatar} {p.seat === view.mySeat ? 'Você' : p.nickname}{p.bot ? ' 🤖' : ''}</td>
+                  <td><span className="result__dot" />{p.avatar} {p.seat === view.mySeat ? 'Você' : p.nickname}{p.bot && <BotMark />}</td>
                   <td>{s.tricksWon}</td>
                   <td>{s.trucosCalled}</td>
                   <td>{s.manilhasPlayed}</td>

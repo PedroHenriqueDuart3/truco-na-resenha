@@ -3,6 +3,7 @@ import { makeCard } from '@truco/shared';
 import { setSoundEnabled } from '../audio/sound';
 import { useGame } from '../store/useGame';
 import { CardFace } from './cards/CardFace';
+import { Icon } from './icons';
 
 const LOGO_CARDS = [makeCard('7', 'ouros'), makeCard('4', 'paus'), makeCard('3', 'copas')];
 
@@ -83,7 +84,7 @@ export function SoundToggle() {
         update({ sound: !sound });
       }}
     >
-      {sound ? '🔊' : '🔇'}
+      <Icon name={sound ? 'soundOn' : 'soundOff'} />
     </button>
   );
 }

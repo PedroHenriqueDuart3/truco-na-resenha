@@ -397,7 +397,14 @@
   position: absolute;
   right: -6px;
   top: -6px;
-  font-size: 16px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  font-size: 14px;
+  color: #ffb4ab;
+  border-radius: 50%;
+  background: rgba(10, 8, 6, 0.9);
   animation: pulse 0.8s ease-in-out infinite alternate;
 }
 .seat__plate {
@@ -511,10 +518,10 @@
   color: var(--text);
   box-shadow: 0 0 0 2px var(--gold), 0 0 18px rgba(244, 181, 63, 0.4), var(--shadow-2);
 }
-.bubble__emoji {
-  font-size: 34px;
-  line-height: 1.1;
-  display: inline-block;
+.bubble__icon {
+  width: 42px;
+  height: 42px;
+  margin: 1px 0 3px;
 }
 @keyframes bubble-in {
   from {
@@ -522,14 +529,14 @@
     scale: 0.4;
   }
 }
-/* Animações dos sinais (no emoji) */
-.anim-wink .bubble__emoji { animation: sig-wink 0.9s ease-in-out 2; }
-.anim-brow .bubble__emoji { animation: sig-brow 0.5s ease-in-out 3; }
-.anim-grimace .bubble__emoji { animation: sig-shake 0.4s ease-in-out 4; }
-.anim-tongue .bubble__emoji { animation: sig-wiggle 0.5s ease-in-out 3; }
-.anim-smile .bubble__emoji { animation: sig-pulse 0.6s ease-in-out 3; }
-.anim-doubt .bubble__emoji { animation: sig-tilt 0.9s ease-in-out 2; }
-.anim-wave .bubble__emoji { animation: sig-wave 0.5s ease-in-out 4; transform-origin: 70% 80%; }
+/* Animações dos sinais (no desenho) */
+.anim-wink .bubble__icon { animation: sig-wink 0.9s ease-in-out 2; }
+.anim-brow .bubble__icon { animation: sig-brow 0.5s ease-in-out 3; }
+.anim-grimace .bubble__icon { animation: sig-shake 0.4s ease-in-out 4; }
+.anim-tongue .bubble__icon { animation: sig-wiggle 0.5s ease-in-out 3; }
+.anim-smile .bubble__icon { animation: sig-pulse 0.6s ease-in-out 3; }
+.anim-doubt .bubble__icon { animation: sig-tilt 0.9s ease-in-out 2; }
+.anim-wave .bubble__icon { animation: sig-wave 0.5s ease-in-out 4; transform-origin: 70% 80%; }
 @keyframes sig-wink { 40%, 60% { transform: scaleY(0.7) scaleX(1.1); } }
 @keyframes sig-brow { 50% { transform: translateY(-6px); } }
 @keyframes sig-shake { 25% { transform: translateX(-4px) rotate(-6deg); } 75% { transform: translateX(4px) rotate(6deg); } }
@@ -866,9 +873,10 @@
   transform: scale(0.95);
   background: rgba(244, 181, 63, 0.25);
 }
-.signals__emoji {
-  font-size: 28px;
-  line-height: 1.1;
+.signals__icon {
+  width: 38px;
+  height: 38px;
+  margin-bottom: 3px;
 }
 .signals__name {
   font-weight: 700;
@@ -929,6 +937,16 @@
 }
 .menu__item:active {
   background: rgba(255, 255, 255, 0.08);
+}
+.menu__item .ico {
+  margin-right: 0.45em;
+  color: var(--gold-hi);
+}
+.menu__toggle .icon-btn .ico {
+  margin: 0;
+}
+.menu__danger .ico {
+  color: inherit;
 }
 .menu__toggle input {
   width: 20px;
@@ -1233,11 +1251,14 @@
   position: absolute;
   left: -6px;
   bottom: -4px;
-  font-size: 15px;
-  line-height: 1;
-  padding: 2px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  font-size: 13px;
+  color: var(--gold-hi);
   border-radius: 50%;
-  background: rgba(10, 8, 6, 0.85);
+  background: rgba(10, 8, 6, 0.9);
   box-shadow: inset 0 0 0 1px var(--glass-line);
 }
 .seat__tag {
@@ -1287,4 +1308,10 @@
   border-radius: 10px;
   background: color-mix(in srgb, var(--team) 18%, transparent);
   box-shadow: inset 0 0 0 1.5px var(--team);
+}
+
+.seat__tag .ico {
+  width: 14px;
+  height: 14px;
+  vertical-align: -3px;
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BOT_LEVELS, getBotLevel, getMode, tablePath, type BotLevelId, type PrivateTableView, type TableSeatView } from '@truco/shared';
 import { playSound } from '../audio/sound';
 import { Logo } from '../components/common';
+import { Icon, LevelBadge } from '../components/icons';
 import { leaveTable, tableBot, tableKick, tableNewCode, tableStart } from '../net/actions';
 import { useGame } from '../store/useGame';
 
@@ -37,7 +38,7 @@ const formatCode = (code: string) => `${code.slice(0, 3)} ${code.slice(3)}`;
 function InviteCard({ table, isHost }: { table: PrivateTableView; isHost: boolean }) {
   const toast = useGame((s) => s.toast);
   const link = `${location.origin}${tablePath(table.id)}`;
-  const invite = `Bora jogar truco na minha mesa! 🃏\n${link}\nSenha: ${table.code}`;
+  const invite = `Bora jogar truco na minha mesa!\n${link}\nSenha: ${table.code}`;
 
   async function copy(text: string, what: string) {
     playSound('click');
@@ -65,22 +66,22 @@ function InviteCard({ table, isHost }: { table: PrivateTableView; isHost: boolea
       </div>
       <div className="lobby__invite-actions">
         <button type="button" className="btn btn--green btn--small" onClick={() => void copy(invite, 'Convite')}>
-          📋 Copiar convite
+          <Icon name="copy" /> Copiar convite
         </button>
         {'share' in navigator && (
           <button type="button" className="btn btn--blue btn--small" onClick={() => void share()}>
-            📤 Compartilhar
+            <Icon name="share" /> Compartilhar
           </button>
         )}
         <button type="button" className="btn btn--ghost btn--small" onClick={() => void copy(link, 'Link')}>
-          🔗 Só o link
+          <Icon name="link" /> Só o link
         </button>
       </div>
       <p className="lobby__hint">Mande o link e a senha para quem você quer chamar. Sem a senha, ninguém entra.</p>
       {table.locked && <p className="lobby__warn">Muitas senhas erradas: novas entradas estão bloqueadas.{isHost ? ' Gere uma nova senha.' : ''}</p>}
       {isHost && (
         <button type="button" className="lobby__newcode" onClick={() => void tableNewCode()}>
-          🔄 Gerar nova senha
+          <Icon name="refresh" /> Gerar nova senha
         </button>
       )}
     </section>
@@ -95,13 +96,13 @@ function BotSelect({ value, onChange, allowRemove }: { value: BotLevelId | ''; o
       aria-label="Nível do robô"
       onChange={(e) => onChange(e.target.value === 'remove' ? null : (e.target.value as BotLevelId))}
     >
-      {!value && <option value="">🤖 Pôr robô…</option>}
+      {!value && <option value="">Pôr robô…</option>}
       {BOT_LEVELS.map((l) => (
         <option key={l.id} value={l.id}>
-          {l.emoji} {l.name}
+          {l.name}
         </option>
       ))}
-      {allowRemove && <option value="remove">✖ Tirar robô</option>}
+      {allowRemove && <option value="remove">Tirar robô</option>}
     </select>
   );
 }
@@ -113,14 +114,19 @@ function SeatCard({ seat, table, isHost }: { seat: TableSeatView; table: Private
   return (
     <div className={`lobby__seat kind-${seat.kind} ${mine ? 'is-me' : ''} ${seat.connected ? '' : 'is-offline'}`}>
       <div className="lobby__avatar" aria-hidden="true">
-        {seat.kind === 'empty' ? '＋' : seat.avatar}
-        {bot && <span className="lobby__badge">🤖</span>}
+        {seat.kind === 'empty' ? <Icon name="plus" /> : seat.avatar}
+        {bot && <span className="lobby__badge"><Icon name="bot" /></span>}
       </div>
       <div className="lobby__who">
         <strong>{seat.kind === 'empty' ? 'Vaga aberta' : mine ? `${seat.nickname} (você)` : seat.nickname}</strong>
         <small>
-          {seat.isHost && '👑 anfitrião · '}
-          {bot ? `robô ${bot.name}` : seat.kind === 'human' ? (seat.connected ? 'pronto' : 'desconectado') : 'esperando alguém'}
+          {seat.isHost && (
+            <>
+              <Icon name="crown" className="lobby__crown" /> anfitrião ·{' '}
+            </>
+          )}
+          {bot && <LevelBadge level={bot.id} />}
+          {bot ? ` robô ${bot.name}` : seat.kind === 'human' ? (seat.connected ? 'pronto' : 'desconectado') : 'esperando alguém'}
         </small>
       </div>
       {lobby && (
@@ -160,7 +166,7 @@ export function LobbyScreen() {
       <header className="lobby__head">
         <Logo compact />
         <div>
-          <h1>🔒 Mesa privada</h1>
+          <h1><Icon name="lock" /> Mesa privada</h1>
           <p>{getMode(table.mode)?.name} · até 12 pontos</p>
         </div>
       </header>
@@ -171,7 +177,7 @@ export function LobbyScreen() {
         <h2>
           Na mesa <span>{filled}/{table.seats.length}</span>
         </h2>
-        {!solo && <p className="lobby__draw">🎲 Os times são sorteados quando a partida começa. Ninguém escolhe e não dá para trocar.</p>}
+        {!solo && <p className="lobby__draw"><Icon name="dice" /> Os times são sorteados quando a partida começa. Ninguém escolhe e não dá para trocar.</p>}
         <div className="lobby__seats">
           {table.seats.map((s) => (
             <SeatCard key={s.seat} seat={s} table={table} isHost={isHost} />
@@ -186,7 +192,8 @@ export function LobbyScreen() {
           </p>
         ) : isHost ? (
           <button type="button" className="btn btn--big btn--green" disabled={!full || busy} onClick={() => void start()}>
-            {full ? (solo ? 'COMEÇAR PARTIDA' : '🎲 SORTEAR TIMES E COMEÇAR') : 'ESPERANDO A MESA ENCHER'}
+            {full && !solo && <Icon name="dice" />}
+            {full ? (solo ? 'COMEÇAR PARTIDA' : 'SORTEAR E COMEÇAR') : 'ESPERANDO A MESA ENCHER'}
           </button>
         ) : (
           <p className="lobby__wait">
@@ -194,7 +201,7 @@ export function LobbyScreen() {
           </p>
         )}
         <button type="button" className="btn btn--ghost btn--small" onClick={() => void leaveTable()}>
-          🚪 Sair da mesa
+          <Icon name="door" /> Sair da mesa
         </button>
       </footer>
     </main>
