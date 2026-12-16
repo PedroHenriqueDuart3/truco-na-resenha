@@ -100,13 +100,17 @@ que quer comunicar (inclusive blefar). Os adversários não recebem nenhum event
 
 | Gesto | Significado combinado |
 |---|---|
-| Piscar | Tenho manilha |
-| Levantar a sobrancelha | Tenho carta forte |
+| Piscada | Zap (manilha de paus) |
+| Levantar a sobrancelha | Copas (manilha de copas) |
+| Língua na bochecha | Espadas (manilha de espadas) |
+| Língua pra fora | Pica-fumo (manilha de ouros) |
 | Careta | Estou com cartas fracas |
-| Mostrar a língua | Minha mão é interessante |
 | Sorrir | Estou confiante |
 | Cara de dúvida | Preciso de ajuda |
 | Acenar | Pronto para aumentar |
+
+O robô parceiro usa a mesma tabela: no começo da mão ele avisa a **maior** manilha que tem; sem manilha,
+sorri se a mão é boa ou faz careta se é fraca.
 
 Para alterar, edite `SIGNALS` em `packages/shared/src/catalog.ts` (cliente e servidor usam o mesmo catálogo).
 
