@@ -1,10 +1,19 @@
 import { makeCard, RANKS, SIGNALS, type Rank, type Suit } from '@truco/shared';
 import { PlayingCard } from '../components/cards/PlayingCard';
+import { SuitShape } from '../components/cards/SuitIcon';
+import { Icon, SignalIcon } from '../components/icons';
 import { useGame } from '../store/useGame';
 
 const COMMON_ORDER: Rank[] = [...RANKS].reverse(); // 3 → 4
 const MANILHA_ORDER: Suit[] = ['paus', 'copas', 'espadas', 'ouros'];
 const MANILHA_NAMES: Record<Suit, string> = { paus: 'Zap', copas: 'Copas', espadas: 'Espadilha', ouros: 'Pica-fumo' };
+
+/** Naipe desenhado (o caractere vira emoji em alguns celulares). */
+const SuitMark = ({ suit }: { suit: Suit }) => (
+  <svg viewBox="0 0 100 100" className="ico" aria-hidden="true" fill={suit === 'copas' || suit === 'ouros' ? '#ff7a6e' : 'currentColor'}>
+    <SuitShape suit={suit} />
+  </svg>
+);
 
 export function HelpScreen() {
   const close = () => useGame.getState().set({ helpOpen: false });
@@ -12,7 +21,7 @@ export function HelpScreen() {
     <div className="help" role="dialog" aria-modal="true" aria-label="Como jogar">
       <header className="help__head">
         <h1>Como jogar</h1>
-        <button type="button" className="icon-btn" aria-label="Fechar" onClick={close}>✕</button>
+        <button type="button" className="icon-btn" aria-label="Fechar" onClick={close}><Icon name="close" /></button>
       </header>
       <div className="help__body">
         <section>
@@ -49,7 +58,7 @@ export function HelpScreen() {
               <small>Vira</small>
               <PlayingCard card={makeCard('5', 'copas')} size="sm" />
             </div>
-            <span className="help__arrow">→</span>
+            <span className="help__arrow"><Icon name="arrow" /></span>
             <div>
               <small>Manilhas (da maior para a menor)</small>
               <div className="help__cards">
@@ -62,7 +71,7 @@ export function HelpScreen() {
               </div>
             </div>
           </div>
-          <p className="help__small">Ordem dos naipes nas manilhas: ♣ paus (zap) &gt; ♥ copas &gt; ♠ espadas &gt; ♦ ouros.</p>
+          <p className="help__small">Ordem dos naipes nas manilhas: <SuitMark suit="paus" /> paus (zap) &gt; <SuitMark suit="copas" /> copas &gt; <SuitMark suit="espadas" /> espadas &gt; <SuitMark suit="ouros" /> ouros.</p>
         </section>
 
         <section>
@@ -105,7 +114,7 @@ export function HelpScreen() {
         </section>
 
         <section>
-          <h2>Sinais 🤫</h2>
+          <h2>Sinais</h2>
           <p>
             Toque em <strong>Sinais</strong> para mandar um gesto <strong>só para o seu time</strong> — os adversários não veem nada.
             Os sinais são opcionais e não revelam suas cartas: é você quem decide o que quer dizer.
@@ -113,7 +122,7 @@ export function HelpScreen() {
           <ul className="help__signals">
             {SIGNALS.map((s) => (
               <li key={s.id}>
-                <span>{s.emoji}</span>
+                <SignalIcon id={s.id} />
                 <strong>{s.gesture}</strong> — {s.meaning}
               </li>
             ))}
@@ -131,11 +140,11 @@ export function HelpScreen() {
         </section>
 
         <section>
-          <h2>Robôs 🤖</h2>
+          <h2>Robôs</h2>
           <ul>
             <li>Em <strong>Contra robôs</strong> você joga na hora, sem esperar ninguém: no 2x2 com um robô de parceiro contra dois; no 3x3 com dois parceiros contra três; no 1x1, contra um robô.</li>
             <li>Sete níveis: Bronze, Ouro, Platina, Diamante, Mestre, Elite e Desafiante. Os mais fortes lembram as cartas que saíram, leem os seus pedidos de truco e blefam.</li>
-            <li>Robôs só enxergam as próprias cartas, como qualquer jogador. E aparecem sempre com 🤖 na mesa: nunca se passam por pessoas, e não entram na fila de partidas online.</li>
+            <li>Robôs só enxergam as próprias cartas, como qualquer jogador. E aparecem sempre com o selo <Icon name="bot" /> na mesa: nunca se passam por pessoas, e não entram na fila de partidas online.</li>
             <li>O robô parceiro manda sinais e dá opinião para o time, mas deixa com você a decisão de aceitar ou correr.</li>
           </ul>
         </section>

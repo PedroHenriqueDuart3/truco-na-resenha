@@ -77,7 +77,7 @@ export async function sendSignal(signalId: string) {
   if (!res.ok) fail(res.message);
   else {
     playSound('click');
-    useGame.getState().toast(`Sinal enviado ${(useGame.getState().view?.players.length ?? 4) > 4 ? 'aos parceiros' : 'ao parceiro'} 🤫`, 'success', 1600);
+    useGame.getState().toast(`Sinal enviado ${(useGame.getState().view?.players.length ?? 4) > 4 ? 'aos parceiros' : 'ao parceiro'}`, 'success', 1600);
   }
 }
 

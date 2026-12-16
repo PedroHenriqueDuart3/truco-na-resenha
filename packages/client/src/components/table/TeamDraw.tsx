@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { PlayerView } from '@truco/shared';
 import { isSolo } from '../../lib/seats';
+import { BotMark, Icon } from '../icons';
 
 const SHOW_MS = 4500;
 
@@ -18,7 +19,7 @@ export function TeamDraw({ view }: { view: PlayerView }) {
   if (!open || view.bet || view.phase !== 'playing') return null;
   return (
     <div className="draw panel" role="status">
-      <strong className="draw__title">🎲 Times sorteados</strong>
+      <strong className="draw__title with-ico"><Icon name="dice" /> Times sorteados</strong>
       <div className="draw__teams">
         {([0, 1] as const).map((team) => (
           <ul key={team} className={`draw__team team-${team}`}>
@@ -27,7 +28,7 @@ export function TeamDraw({ view }: { view: PlayerView }) {
               .map((p) => (
                 <li key={p.seat}>
                   {p.avatar} {p.seat === view.mySeat ? 'Você' : p.nickname}
-                  {p.bot ? ' 🤖' : ''}
+                  {p.bot && <BotMark />}
                 </li>
               ))}
           </ul>

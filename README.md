@@ -7,7 +7,7 @@ Sem cadastro e sem login: você escolhe um apelido e um avatar e entra na fila.
 - **3x3 (trios):** igual ao 2x2, com seis pessoas e dois trios sorteados.
 - **1x1 (mano a mano):** duas pessoas na fila 1x1 já formam uma mesa.
 - **Contra robôs:** a partida começa na hora, com 7 níveis de dificuldade (Bronze, Ouro, Platina,
-  Diamante, Mestre, Elite e Desafiante). Os robôs aparecem sempre com 🤖 e nunca entram na fila online.
+  Diamante, Mestre, Elite e Desafiante). Os robôs aparecem sempre com o selo de robô e nunca entram na fila online.
 - **Mesa privada:** você cria a mesa e manda o **link** e a **senha de 6 dígitos** para quem quiser
   chamar. Sem a senha ninguém entra. No lobby dá para completar com robôs e começar quando
   quiser. Os times são sorteados a cada partida e ninguém pode trocar. Quem joga na fila online nunca cai na sua mesa.
@@ -181,11 +181,11 @@ Se não conectar, libere a porta no firewall do Windows.
 
 ### 3. Sozinho, contra os robôs do jogo
 
-Toque em **🤖 Contra robôs** na tela inicial e escolha o nível. A partida começa na hora.
+Toque em **Contra robôs** na tela inicial e escolha o nível. A partida começa na hora.
 
 ### 4. Mesa privada (amigos + robôs)
 
-1. Toque em **🔒 Mesa privada**.
+1. Toque em **Mesa privada**.
 2. Na mesa criada, toque em **Copiar convite**. O convite leva o link e a senha.
 3. Quem abrir o link digita a senha e entra.
 4. Complete os lugares vagos com robôs e toque em **COMEÇAR PARTIDA**.

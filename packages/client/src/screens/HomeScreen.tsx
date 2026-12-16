@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AVATARS, BOT_LEVELS, GAME_MODES, getMode, NICKNAME_MAX, validateNickname, type Avatar, type BotLevelId, type GameModeId } from '@truco/shared';
 import { playSound, unlockAudio } from '../audio/sound';
 import { ConnectionPill, Logo, Modal, SoundToggle } from '../components/common';
+import { Icon, LevelBadge } from '../components/icons';
 import { createTable, dismissInvite, joinTable, saveProfile, saveProfileAndQueue, startBots } from '../net/actions';
 import { useGame } from '../store/useGame';
 
@@ -17,19 +18,20 @@ function BotPicker({ busy, onPick, onClose }: { busy: boolean; onPick: (level: B
   return (
     <Modal title="Jogar contra robôs" onClose={onClose}>
       <p>
-        {getMode(mode)?.name} · {BOT_MATCH[mode]}. Na mesa, todo robô aparece com 🤖.
+        {getMode(mode)?.name} · {BOT_MATCH[mode]}. Na mesa, todo robô aparece com o selo <Icon name="bot" />.
       </p>
       <div className="bots__list">
         {BOT_LEVELS.map((l) => (
           <button type="button" key={l.id} className={`bots__item tier-${l.tier}`} disabled={busy} onClick={() => onPick(l.id)}>
-            <span className="bots__emoji" aria-hidden="true">{l.emoji}</span>
+            <LevelBadge level={l.id} className="bots__badge" />
             <span className="bots__text">
               <strong>{l.name}</strong>
               <small>{l.description}</small>
             </span>
             <span className="bots__tier" aria-label={`Dificuldade ${l.tier} de 7`}>
-              {'●'.repeat(l.tier)}
-              <i>{'●'.repeat(7 - l.tier)}</i>
+              {Array.from({ length: 7 }, (_, i) => (
+                <i key={i} className={i < l.tier ? 'is-on' : ''} />
+              ))}
             </span>
           </button>
         ))}
@@ -156,7 +158,7 @@ export function HomeScreen() {
 
         {invite && (
           <div className="invite">
-            <h2>🔒 Convite para mesa privada</h2>
+            <h2><Icon name="lock" /> Convite para mesa privada</h2>
             {invite.peek ? (
               <p>
                 Mesa de <strong>{invite.peek.hostNickname}</strong> · {getMode(invite.peek.mode)?.name} · {invite.peek.humans}/{invite.peek.seats} pessoas
@@ -213,10 +215,10 @@ export function HomeScreen() {
         {!invite && (
           <div className="home__alt">
             <button type="button" className="btn btn--blue home__alt-btn" disabled={conn !== 'online' || busy} onClick={openBots}>
-              🤖 Contra robôs
+              <Icon name="bot" /> Contra robôs
             </button>
             <button type="button" className="btn home__alt-btn" disabled={conn !== 'online' || busy} onClick={() => void newTable()}>
-              🔒 Mesa privada
+              <Icon name="lock" /> Mesa privada
             </button>
           </div>
         )}
@@ -224,7 +226,7 @@ export function HomeScreen() {
 
         <div className="home__secondary">
           <button type="button" className="btn btn--ghost btn--small" onClick={() => set({ helpOpen: true })}>
-            📖 Como jogar
+            <Icon name="book" /> Como jogar
           </button>
           <SoundToggle />
         </div>

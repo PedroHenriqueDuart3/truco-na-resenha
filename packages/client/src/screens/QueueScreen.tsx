@@ -1,5 +1,6 @@
 import { getBotLevel, getMode, makeCard } from '@truco/shared';
 import { CardBack, CardFace } from '../components/cards/CardFace';
+import { Icon, LevelBadge } from '../components/icons';
 import { leaveQueue } from '../net/actions';
 import { useGame } from '../store/useGame';
 
@@ -35,7 +36,9 @@ export function QueueScreen() {
 
       {found ? (
         <div className="queue__found">
-          <h1>{level ? `Robôs ${level.name} ${level.emoji}` : 'Partida encontrada!'}</h1>
+          <h1>
+            {level && <LevelBadge level={level.id} />} {level ? `Robôs ${level.name}` : 'Partida encontrada!'}
+          </h1>
           <p>{level ? 'Os robôs estão puxando as cadeiras…' : needed > 2 ? `Sorteando ${needed > 4 ? 'os trios' : 'as duplas'} e embaralhando…` : 'Embaralhando as cartas…'}</p>
         </div>
       ) : (
@@ -47,7 +50,7 @@ export function QueueScreen() {
           <div className="queue__seats" aria-label={`${waiting} de ${needed} jogadores`}>
             {Array.from({ length: needed }, (_, i) => (
               <div key={i} className={`queue__seat ${i < waiting ? 'is-filled' : ''}`}>
-                {i === 0 ? profile.avatar : i < waiting ? '🙂' : '?'}
+                {i === 0 ? profile.avatar : <Icon name="user" />}
               </div>
             ))}
           </div>

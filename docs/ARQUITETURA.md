@@ -80,7 +80,7 @@ a qualquer jogador.
 - **Decisões de dupla.** Para responder a truco e na mão de onze, um robô com parceiro humano conectado
   **não decide sozinho**: manda uma fala de dupla com a opinião e espera. Se o prazo acabar, o robô
   decide no lugar da jogada automática.
-- **Transparência.** Robôs aparecem sempre com 🤖 e o nível (`PublicPlayer.bot`). Eles nunca entram na
+- **Transparência.** Robôs aparecem sempre com o selo de robô e o nível (`PublicPlayer.bot`). Eles nunca entram na
   fila pública: só jogam no modo "contra robôs" ou quando o anfitrião de uma mesa privada os adiciona.
 
 ### Mesas privadas

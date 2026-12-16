@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { teamLabel, type PlayerView } from '@truco/shared';
 import { playSound } from '../audio/sound';
 import { Modal, SoundToggle } from '../components/common';
+import { Icon, SignalIcon } from '../components/icons';
 import { MyHand } from '../components/table/MyHand';
 import { BetOverlay, HandResultBanner, OnzeOverlay } from '../components/table/Overlays';
 import { ChatPanel, SignalsPanel } from '../components/table/Panels';
@@ -48,20 +49,20 @@ function GameMenu({ onClose, onLeave }: { onClose: () => void; onLeave: () => vo
   const set = useGame((s) => s.set);
   return (
     <div className="popover popover--menu panel" role="menu">
-      <button type="button" className="menu__item" onClick={() => { set({ helpOpen: true }); onClose(); }}>📖 Como jogar</button>
+      <button type="button" className="menu__item" onClick={() => { set({ helpOpen: true }); onClose(); }}><span><Icon name="book" /> Como jogar</span></button>
       <label className="menu__item menu__toggle">
-        <span>💡 Força da mão</span>
+        <span><Icon name="gauge" /> Força da mão</span>
         <input type="checkbox" checked={settings.hints} onChange={(e) => update({ hints: e.target.checked })} />
       </label>
       <label className="menu__item menu__toggle">
-        <span>📳 Vibração</span>
+        <span><Icon name="vibrate" /> Vibração</span>
         <input type="checkbox" checked={settings.vibration} onChange={(e) => update({ vibration: e.target.checked })} />
       </label>
       <div className="menu__item menu__toggle">
-        <span>Som</span>
+        <span><Icon name="soundOn" /> Som</span>
         <SoundToggle />
       </div>
-      <button type="button" className="menu__item menu__danger" onClick={onLeave}>🚪 Sair da partida</button>
+      <button type="button" className="menu__item menu__danger" onClick={onLeave}><span><Icon name="door" /> Sair da partida</span></button>
     </div>
   );
 }
@@ -127,7 +128,7 @@ export function GameScreen() {
         <Scoreboard view={view} />
         <div className="topbar__right">
           <ValueChip view={view} />
-          <button type="button" className="icon-btn" aria-label="Menu" onClick={() => toggle('menu')}>☰</button>
+          <button type="button" className="icon-btn" aria-label="Menu" onClick={() => toggle('menu')}><Icon name="menu" /></button>
         </div>
       </header>
 
@@ -136,11 +137,13 @@ export function GameScreen() {
       <div className="actions">
         {!solo && (
           <button type="button" className={`icon-btn actions__small ${panel === 'signals' ? 'is-on' : ''}`} aria-label={trio ? 'Sinais para os parceiros' : 'Sinais para o parceiro'} onClick={() => toggle('signals')}>
-            🤫<span>Sinais</span>
+            <SignalIcon id="piscar" />
+            <span>Sinais</span>
           </button>
         )}
         <button type="button" className={`icon-btn actions__small ${panel === 'chat' ? 'is-on' : ''}`} aria-label="Falas" onClick={() => toggle('chat')}>
-          💬<span>Falas</span>
+          <Icon name="chat" />
+          <span>Falas</span>
         </button>
         {showTruco && (
           <button

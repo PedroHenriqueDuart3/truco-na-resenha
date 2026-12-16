@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@fontsource/baloo-2": "^5.3.1",
+    "lucide-react": "^1.92.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "socket.io-client": "^4.8.4",
